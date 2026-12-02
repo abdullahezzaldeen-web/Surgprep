@@ -1,0 +1,9 @@
+{
+  "appId": "com.surgprep.app",
+  "appName": "SurgPrep",
+  "webDir": "docs",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#0D6B63" }
+  }
+}
