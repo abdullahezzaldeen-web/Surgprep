@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6b63">
+<meta name="description" content="Study planner, focus timer, revision and practice questions for the surgery Part 1 exam.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SurgPrep">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-size:14px}
+[hidden]{display:none!important}
+img{max-width:100%}
+</style>
+<title>SurgPrep</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* Layout: single-column phone app, sticky top bar, fixed bottom tab bar with sliding highlight, five tabs */
+:root{
+  --bg:#eef2f3; --surface:#ffffff; --ink:#14262b; --muted:#5d7178; --line:#d6e0e2;
+  --accent:#0d6b63; --accent-ink:#ffffff; --accent-soft:#d9eeeb; --warn:#b4452c; --warn-soft:#f8e4de; --ok:#2e7d4f; --ok-soft:#dcefe3;
+  --font-body:'Inter','Noto Naskh Arabic',system-ui,sans-serif; --font-head:'Space Grotesk','Noto Naskh Arabic','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1d; --surface:#172529; --ink:#e6f0f1; --muted:#95aab0; --line:#27393e;
+  --accent:#4cc3b5; --accent-ink:#06201d; --accent-soft:#17383a; --warn:#f08a6f; --warn-soft:#3a2420; --ok:#6cc58d; --ok-soft:#173326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1d; --surface:#172529; --ink:#e6f0f1; --muted:#95aab0; --line:#27393e;
+  --accent:#4cc3b5; --accent-ink:#06201d; --accent-soft:#17383a; --warn:#f08a6f; --warn-soft:#3a2420; --ok:#6cc58d; --ok-soft:#173326; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  background-image:radial-gradient(120% 60% at 50% -10%,var(--accent-soft),transparent 70%);background-repeat:no-repeat;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+.wrap{max-width:640px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:9;padding:14px 0 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+header h1{font-size:19px}
+header small{color:var(--muted);display:block}
+.hr{display:flex;gap:8px;align-items:center}
+.lang{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:44px;min-height:44px;font-weight:600}
+.count{text-align:end;font-family:var(--font-head);background:var(--warn-soft);border-radius:12px;padding:6px 12px}
+.count b{font-size:26px;color:var(--warn);line-height:1;font-variant-numeric:tabular-nums}
+.count span{display:block;font-size:11px;color:var(--muted);font-family:var(--font-body)}
+section.tab{display:none;flex-direction:column;gap:14px}
+section.tab.on{display:flex}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;box-shadow:0 8px 24px -18px rgba(13,60,56,.4)}
+.card h2{font-size:16px;margin-bottom:10px}
+.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 16px;font-weight:600;min-height:44px;transition:transform .12s,background-color .2s}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 6px 16px -8px var(--accent)}
+.btn.warn{color:var(--warn)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px;width:100%;min-width:0}
+textarea{resize:vertical}
+.timer{display:grid;place-items:center;gap:12px;padding:6px 0}
+.ring{position:relative;width:210px;height:210px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .glow{position:absolute;inset:-10px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,var(--accent) 0%,transparent 68%);transition:opacity .5s}
+.ring.run .glow{opacity:.18}
+.ring.brk .glow{opacity:.14;background:radial-gradient(circle,var(--ok) 0%,transparent 68%)}
+.ring.brk #ring-arc{stroke:var(--ok)}
+.ring.paused #ring-arc{stroke:var(--muted)}
+.ring.paused .t{opacity:.55}
+#ring-arc{transition:stroke-dashoffset .5s linear,stroke .4s}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .t{font-family:var(--font-head);font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;direction:ltr;transition:opacity .3s}
+.ring .p{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.note{font-size:13px;color:var(--muted)}
+.next,.banner{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.banner{background:var(--warn-soft)}
+.catch{margin-top:8px;font-size:13px;color:var(--warn)}
+.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transform-origin:left;transition:width .3s}
+[dir=rtl] .bar i{transform-origin:right}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:grid;gap:6px}
+.item .top{display:flex;justify-content:space-between;gap:10px;font-weight:500;align-items:baseline}
+.item .top>span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400;text-align:end}
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-inline-start:6px;background:var(--warn-soft);color:var(--warn);vertical-align:middle}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px}
+.chart div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:11px;color:var(--muted)}
+.chart i{display:block;width:100%;background:var(--accent);opacity:.55;border-radius:4px 4px 0 0;min-height:2px;transform-origin:bottom}
+.chart i.hit{background:var(--ok);opacity:1}
+.chart div:last-child i{opacity:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat b{display:block;font-family:var(--font-head);font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+summary span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.topic{display:flex;gap:10px;align-items:center;padding:6px 0;min-height:40px}
+.topic input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.topic.done label{color:var(--muted)}
+.topic label{flex:1;min-width:0;overflow-wrap:anywhere}
+.topic .tag{font-size:11px;color:var(--muted);white-space:nowrap}
+.topic .tag.due{color:var(--warn);font-weight:600}
+.topic button{background:none;border:0;color:var(--muted);font-size:18px;min-width:36px;min-height:36px}
+.log{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.log:first-child{border-top:0}
+.log span:last-child{color:var(--muted);white-space:nowrap}
+.rev{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.rev:first-child{border-top:0}
+.rev .nm{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.rev small{display:block;color:var(--muted)}
+.scale{display:flex;gap:6px}
+.scale button{flex:1;min-height:42px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-weight:600}
+.scale button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pr div{background:var(--bg);border-radius:8px;padding:8px;text-align:center;font-size:13px}
+.pr div.nx{background:var(--accent-soft);outline:2px solid var(--accent)}
+.pr b{display:block;font-variant-numeric:tabular-nums;direction:ltr}
+.opt{display:block;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:8px;min-height:44px;overflow-wrap:anywhere}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.q{font-size:16px;font-weight:500;margin:8px 0 4px;overflow-wrap:anywhere}
+.expl{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+.score{font-family:var(--font-head);font-size:44px;font-weight:700;line-height:1}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.dots i.ok{background:var(--ok)}
+.dots i.bad{background:var(--warn)}
+nav{position:fixed;overflow:hidden;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:9}
+nav .ind{position:absolute;top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:0;width:0;background:var(--accent-soft);border-radius:8px;transition:transform .35s cubic-bezier(.3,.9,.3,1),width .35s cubic-bezier(.3,.9,.3,1);z-index:0}
+nav button{position:relative;z-index:1;flex:1;background:none;border:0;padding:10px 2px;font-size:12px;font-weight:600;color:var(--muted);border-radius:8px;min-height:44px;transition:color .25s}
+nav button[aria-selected=true]{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1);z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.subj-edit{display:grid;grid-template-columns:1fr 84px auto;gap:8px;align-items:center;margin-bottom:8px}
+.saved{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:360px){.grid2{grid-template-columns:1fr}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@media (prefers-reduced-motion:no-preference){
+  section.tab.on>.card,section.tab.on>.stats{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+  section.tab.on>:nth-child(2){animation-delay:.06s}
+  section.tab.on>:nth-child(3){animation-delay:.12s}
+  section.tab.on>:nth-child(4){animation-delay:.18s}
+  section.tab.on>:nth-child(5){animation-delay:.24s}
+  section.tab.on>:nth-child(n+6){animation-delay:.3s}
+  section.tab.fresh .bar i{animation:growx .9s cubic-bezier(.2,.8,.2,1) both}
+  section.tab.fresh .chart i{animation:growy .8s cubic-bezier(.2,.8,.2,1) both}
+  .ring.run .mid .p{animation:breathe 4s ease-in-out infinite}
+  .ring.brk{animation:breathe 5s ease-in-out infinite}
+  .count.bump{animation:pop .6s}
+}
+</style>
+
+</head>
+<body>
+<div class="wrap" id="app">
+<header>
+  <div><h1 data-i18n="title"></h1><small id="today-label"></small></div>
+  <div class="hr">
+    <button class="lang" id="lang-btn" aria-label="Language">ع</button>
+    <div class="count"><b id="days-left">–</b><span data-i18n="days_to_exam"></span></div>
+  </div>
+</header>
+
+<section class="tab on" id="tab-today">
+  <div class="card">
+    <div id="remind" class="banner" hidden style="margin-bottom:12px"></div>
+    <div class="timer">
+      <div class="lbl" id="phase-lbl"></div>
+      <div class="ring" id="ring">
+        <div class="glow"></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="ring-arc" cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/></svg>
+        <div class="mid"><div class="t" id="clock">50:00</div><div class="p" id="clock-sub"></div></div>
+      </div>
+      <div style="width:100%"><label class="lbl" for="subj-pick" data-i18n="subject"></label><select id="subj-pick"></select></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn pri" id="btn-start" data-i18n="start_focus"></button>
+        <button class="btn" id="btn-pause" hidden></button>
+        <button class="btn warn" id="btn-stop" hidden></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0" data-i18n="today"></h2><span id="today-total" class="note"></span></div>
+    <div class="bar" style="margin:10px 0 12px"><i id="today-bar" style="width:0"></i></div>
+    <div class="next" id="next-up"></div>
+    <div class="catch" id="catch" hidden></div>
+    <div class="list" id="today-list" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card" id="rev-card">
+    <h2 data-i18n="rev_title"></h2>
+    <div id="rev-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0" data-i18n="prayer_title"></h2><span class="note" id="pr-next"></span></div>
+    <div class="pr" id="pr-grid"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="ci_title"></h2>
+    <span class="lbl" data-i18n="ci_energy"></span>
+    <div class="scale" id="ci-energy"></div>
+    <span class="lbl" style="margin-top:10px" data-i18n="ci_focus"></span>
+    <div class="scale" id="ci-focus"></div>
+    <input type="text" id="ci-note" data-i18n-ph="ci_note" style="margin-top:10px">
+    <div class="row" style="margin-top:10px"><button class="btn" id="ci-save" data-i18n="save"></button><span class="note" id="ci-state"></span></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="manual"></h2>
+    <div class="row">
+      <select id="man-subj" style="flex:2 1 150px"></select>
+      <input type="number" id="man-min" min="5" max="600" step="5" value="30" style="flex:1 1 80px" aria-label="Minutes">
+      <button class="btn" id="man-add" data-i18n="add"></button>
+    </div>
+  </div>
+  <div class="card"><h2 data-i18n="sessions_today"></h2><div id="today-log"></div></div>
+</section>
+
+<section class="tab" id="tab-plan">
+  <div class="card">
+    <h2 data-i18n="week_title"></h2>
+    <p class="note" style="margin-top:0" data-i18n="week_note"></p>
+    <div id="week-plan" class="list"></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="topics_title"></h2>
+    <p class="note" style="margin-top:0" data-i18n="topics_note"></p>
+    <div id="topics"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-practice">
+  <div class="card" id="quiz-setup">
+    <h2 data-i18n="pr_title"></h2>
+    <p class="note" style="margin-top:0" data-i18n="pr_note"></p>
+    <div class="grid2">
+      <div><label class="lbl" for="q-subj" data-i18n="subject"></label><select id="q-subj"></select></div>
+      <div><label class="lbl" for="q-n" data-i18n="how_many"></label><select id="q-n"><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="999">All</option></select></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn pri" id="q-practice" data-i18n="practice_mode"></button>
+      <button class="btn" id="q-mock" data-i18n="mock_mode"></button>
+    </div>
+    <p class="note" id="bank-info" style="margin-bottom:0"></p>
+  </div>
+  <div class="card" id="quiz-area" hidden></div>
+</section>
+
+<section class="tab" id="tab-progress">
+  <div class="stats">
+    <div class="card stat"><b id="st-week">0</b><span data-i18n="st_week"></span></div>
+    <div class="card stat"><b id="st-streak">0</b><span data-i18n="st_streak"></span></div>
+    <div class="card stat"><b id="st-topics">0%</b><span data-i18n="st_topics"></span></div>
+    <div class="card stat"><b id="st-mcq">–</b><span data-i18n="st_mcq"></span></div>
+  </div>
+  <div class="card"><h2 data-i18n="last7"></h2><div class="chart" id="chart7"></div><p class="note" id="chart-note" style="margin-bottom:0"></p></div>
+  <div class="card"><h2 data-i18n="by_subj"></h2><div class="list" id="by-subj"></div></div>
+  <div class="card"><h2 data-i18n="best_time"></h2><div class="list" id="by-part"></div><p class="note" id="insight" style="margin-bottom:0"></p></div>
+  <div class="card">
+    <h2 data-i18n="mcq_log"></h2>
+    <div class="row">
+      <select id="mcq-subj" style="flex:2 1 150px"></select>
+      <input type="number" id="mcq-n" min="1" data-i18n-ph="done" style="flex:1 1 70px" aria-label="Done">
+      <input type="number" id="mcq-c" min="0" data-i18n-ph="correct" style="flex:1 1 70px" aria-label="Correct">
+      <button class="btn" id="mcq-add" data-i18n="add"></button>
+    </div>
+    <div class="list" id="mcq-list" style="margin-top:14px"></div>
+  </div>
+  <div class="card"><h2 data-i18n="mock_hist"></h2><div id="mock-list"></div></div>
+</section>
+
+<section class="tab" id="tab-settings">
+  <div class="card">
+    <h2 data-i18n="set_rhythm"></h2>
+    <div class="list">
+      <div><label class="lbl" for="s-date" data-i18n="exam_date"></label><input type="date" id="s-date"></div>
+      <div><label class="lbl" for="s-goal" data-i18n="daily_goal"></label><input type="number" id="s-goal" min="1" max="14" step="0.5"></div>
+      <div class="row">
+        <div style="flex:1 1 120px"><label class="lbl" for="s-focus" data-i18n="focus_min"></label><input type="number" id="s-focus" min="10" max="120" step="5"></div>
+        <div style="flex:1 1 120px"><label class="lbl" for="s-break" data-i18n="break_min"></label><input type="number" id="s-break" min="3" max="30" step="1"></div>
+      </div>
+      <div class="row">
+        <div style="flex:1 1 120px"><label class="lbl" for="s-rest" data-i18n="rest_day"></label><select id="s-rest"></select></div>
+        <div style="flex:1 1 120px"><label class="lbl" for="s-start" data-i18n="start_time"></label><input type="time" id="s-start"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="set_prayer"></h2>
+    <div class="list">
+      <div><label class="lbl" for="p-city" data-i18n="city"></label><select id="p-city"></select></div>
+      <div class="row">
+        <div style="flex:1 1 120px"><label class="lbl" for="p-lat">Lat</label><input type="number" id="p-lat" step="0.0001"></div>
+        <div style="flex:1 1 120px"><label class="lbl" for="p-lng">Lng</label><input type="number" id="p-lng" step="0.0001"></div>
+      </div>
+      <div><label class="lbl" for="p-method" data-i18n="method"></label><select id="p-method"></select></div>
+      <div class="row"><input type="checkbox" id="p-pause" style="width:20px;height:20px;min-height:0;accent-color:var(--accent)"><label for="p-pause" data-i18n="pray_pause" style="flex:1"></label></div>
+      <p class="note" style="margin:0" data-i18n="pray_note"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="set_subjects"></h2>
+    <p class="note" style="margin-top:0" data-i18n="subj_note"></p>
+    <div id="subj-edit"></div>
+    <div class="row"><input type="text" id="new-subj" data-i18n-ph="new_subj" style="flex:1 1 160px"><button class="btn" id="add-subj" data-i18n="add_subj"></button></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="backup"></h2>
+    <p class="note" style="margin-top:0" data-i18n="backup_note"></p>
+    <div class="row">
+      <button class="btn" id="bk-dl" data-i18n="bk_dl"></button>
+      <button class="btn" id="bk-copy" data-i18n="bk_copy"></button>
+      <button class="btn" id="bk-imp" data-i18n="bk_imp"></button>
+      <input type="file" id="bk-file" accept=".json,application/json" hidden>
+    </div>
+    <textarea id="bk-text" rows="4" hidden style="margin-top:10px" readonly></textarea>
+  </div>
+  <div class="card" id="rem-card">
+    <h2 data-i18n="rem_title"></h2>
+    <p class="note" id="rem-note" style="margin-top:0" data-i18n="rem_note"></p>
+    <p id="rem-status" style="margin:0 0 10px;font-weight:600"></p>
+    <div class="row">
+      <button class="btn pri" id="rem-enable" data-i18n="rem_enable"></button>
+      <button class="btn" id="rem-install" hidden data-i18n="rem_install"></button>
+      <button class="btn" id="rem-exact" hidden data-i18n="rem_exact_btn"></button>
+    </div>
+    <p class="note" id="rem-ios" hidden data-i18n="rem_ios"></p>
+    <div id="rem-opts" class="list" hidden>
+      <div class="row"><input type="checkbox" id="rem-start" style="width:20px;height:20px;min-height:0;accent-color:var(--accent)"><label for="rem-start" data-i18n="rem_start" style="flex:1"></label></div>
+      <div class="row"><input type="checkbox" id="rem-prayer" style="width:20px;height:20px;min-height:0;accent-color:var(--accent)"><label for="rem-prayer" data-i18n="rem_prayer" style="flex:1"></label></div>
+      <div class="row"><input type="checkbox" id="rem-review" style="width:20px;height:20px;min-height:0;accent-color:var(--accent)"><label for="rem-review" data-i18n="rem_review" style="flex:1"></label></div>
+      <p class="note" id="rem-exact-note" hidden data-i18n="rem_exact_note" style="margin:0"></p>
+      <div class="row"><button class="btn sm" id="rem-test" data-i18n="rem_test"></button><button class="btn warn sm" id="rem-disable" data-i18n="rem_disable"></button></div>
+    </div>
+  </div>
+  <div class="card" id="install-card">
+    <h2 data-i18n="install"></h2>
+    <p class="note" style="margin:0" data-i18n="install_note"></p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="saved" id="save-state"></span><button class="btn warn sm" id="reset" data-i18n="reset"></button></div>
+  </div>
+</section>
+</div>
+
+<nav role="tablist" id="nav"><i class="ind" id="ind"></i>
+  <button role="tab" data-tab="today" aria-selected="true" data-i18n="t_today"></button>
+  <button role="tab" data-tab="plan" aria-selected="false" data-i18n="t_plan"></button>
+  <button role="tab" data-tab="practice" aria-selected="false" data-i18n="t_practice"></button>
+  <button role="tab" data-tab="progress" aria-selected="false" data-i18n="t_progress"></button>
+  <button role="tab" data-tab="settings" aria-selected="false" data-i18n="t_settings"></button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+/* =============== i18n =============== */
+const L={
+en:{title:'SurgPrep',days_to_exam:'days to exam',t_today:'Today',t_plan:'Plan',t_practice:'Practice',t_progress:'Progress',t_settings:'Settings',
+subject:'Subject',start_focus:'Start focus',pause:'Pause',resume:'Resume',stop_log:'Stop and log',skip_break:'Skip break',ready:'Ready',focusing:'Focusing: {s}',brk:'Break',pbrk:'Prayer break',paused:'Paused',focus_block:'focus block',rest_eyes:'rest your eyes',pray_time:'time to pray',
+today:'Today',rest_today:'Today is your rest day. Light review only, and sleep well.',next_up:'Next up: {s}, about {t} still to do today.',goal_done:'Daily targets are done. Anything more is a bonus.',catch:'Catch-up: +{t} today for hours missed in the last 3 days.',rest:'Rest',weak:'Needs work',
+rev_title:'Revision due',rev_none:'Nothing due. Topics you tick in Plan come back after 1, 3, 7 and 21 days.',reviewed:'Reviewed',forgot:'Forgot',mastered:'Mastered',due:'Review due',in_d:'Review in {n}d',
+prayer_title:'Prayer times',fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha',next_pr:'Next: {p} in {t}',pray_first:'Prayer time is near. Pray first, then study.',shortened:'Block shortened to {n} min so you can pray on time.',
+ci_title:'Daily check-in',ci_energy:'Energy today (1 low, 5 high)',ci_focus:'How well did you focus? (1 poor, 5 great)',ci_note:'What distracted you? (optional)',save:'Save',saved_ci:'Saved for today',
+manual:'Log time manually',add:'Add',sessions_today:"Today's sessions",no_sessions:'No sessions yet. Start a focus block above.',logged:'Logged {t} of {s}',goal_reached:'Daily goal reached. Well done.',
+remind:'Your study time started at {t}. Start your first block.',
+week_title:'Your weekly schedule',week_note:'Built from your daily goal and subject weights. One rest day is built in. Weak subjects get extra time.',today_tag:'(today)',
+topics_title:'Topic checklist',topics_note:'Tick a topic when you finish studying it. It then returns for revision.',add_topic:'Add a topic',
+pr_title:'Practice questions',pr_note:'Questions are study practice written for this app, not past exam papers. Always confirm facts in your textbook.',how_many:'How many',practice_mode:'Practice (instant feedback)',mock_mode:'Timed mock exam',all_subj:'All subjects',bank_info:'{n} questions in the bank.',
+q_of:'Question {i} of {n}',next:'Next',prev:'Back',finish:'Finish',explain:'Explanation',time_left:'Time left',answered:'{a}/{n} answered',score:'Score',review_wrong:'Questions to review',perfect:'No wrong answers. Excellent.',again:'Back to practice',breakdown:'By subject',your_answer:'Your answer',correct_ans:'Correct answer',none_q:'No questions for this subject yet.',
+st_week:'hours this week',st_streak:'day streak',st_topics:'topics covered',st_mcq:'MCQ accuracy',last7:'Last 7 days (hours)',goal_hit:'Daily goal reached on {n} of the last 7 days.',by_subj:'Time by subject, last 14 days',aim:'aim',
+best_time:'When you study best',morning:'Morning',afternoon:'Afternoon',evening:'Evening',night:'Night',insight_none:'Log more sessions to see your best time of day.',insight:'Most of your study time is in the {p} ({n}%).',avg_ci:'Average this week: energy {e}/5, focus {f}/5.',
+mcq_log:'MCQ practice log',done:'Done',correct:'Correct',no_mcq:'No practice logged yet.',mock_hist:'Mock exam history',no_mock:'No mock exams yet.',
+set_rhythm:'Exam and daily rhythm',exam_date:'Exam date',daily_goal:'Daily study goal (hours)',focus_min:'Focus (min)',break_min:'Break (min)',rest_day:'Rest day',start_time:'Daily start time',
+set_prayer:'Prayer times',city:'City',method:'Calculation method',pray_pause:'Protect prayer time: shorten study blocks and lengthen breaks around prayers',pray_note:'Times are calculated on your phone from the location above and may differ by a few minutes from your local mosque or ministry timetable.',custom:'Custom',
+m_egy:'Egyptian General Authority',m_mwl:'Muslim World League',m_umm:'Umm al-Qura',
+set_subjects:'Subjects and weights',subj_note:'Check these against your own exam blueprint and edit freely. A higher weight gives a subject more of each day.',new_subj:'New subject',add_subj:'Add subject',
+backup:'Backup',backup_note:'Your data saves to your account automatically. A file backup is a second safety copy.',bk_dl:'Download backup',bk_copy:'Copy backup',bk_imp:'Import backup',bk_ok:'Backup downloaded',bk_copied:'Backup copied',bk_fail:'Could not save. Use Copy backup instead.',bk_imported:'Backup imported',bk_bad:'That file is not a valid backup.',
+install:'Phone shortcut and reminders',install_note:'Install this app from the Install button above or your browser menu (Add to Home Screen). Once installed it opens like an app and works offline. Your data stays on this device, so use Backup now and then.',
+rem_title:'Reminders and install',rem_note:'Reminders work best after you install the app to your home screen. When the app is closed, delivery depends on your phone and browser. For a guaranteed alarm, also set one in your phone clock.',rem_off:'Reminders are off',rem_on:'Reminders are on',rem_denied:'Notifications are blocked. Allow them in your browser site settings.',rem_unsupported:'This browser cannot show notifications here.',rem_enable:'Turn on reminders',rem_disable:'Turn off reminders',rem_install:'Install app',rem_ios:'On iPhone: tap Share, then Add to Home Screen, and open the app from there. Reminders need iOS 16.4 or later.',rem_start:'Remind me at my daily start time',rem_prayer:'Remind me 5 minutes before each prayer',rem_review:'Remind me at 10:00 when revision is due',n_start:'Time to study',n_start_b:'Start your first focus block.',n_prayer:'{p} in 5 minutes',n_review:'{n} topics due for revision',n_review_b:'Open the app to review them.',n_on:'Reminders are on',n_on_b:'You will be reminded at your study time and before prayers.',rem_native_note:'Reminders are scheduled on your phone, so they ring even when the app is closed. Open the app at least once every 10 days so prayer reminders stay up to date.',rem_exact_btn:'Allow exact alarms',rem_exact_note:'Android may delay reminders. Allow Alarms and reminders for this app so they arrive on time.',rem_test:'Send a test alarm in 1 minute',rem_test_set:'Test alarm set for one minute from now. Close the app and wait.',n_test:'Test alarm',n_test_b:'Your alarms work.',n_prayer_b:'Get ready for prayer.',n_tf:'Focus block finished',n_tf_b:'Take a break.',n_tb:'Break over',n_tb_b:'Start your next focus block.',reset:'Reset all data',reset_confirm:'Tap again to erase everything',h:'h',m:'m'},
+ar:{title:'SurgPrep',days_to_exam:'يوم على الامتحان',t_today:'اليوم',t_plan:'الخطة',t_practice:'التدريب',t_progress:'التقدم',t_settings:'الإعدادات',
+subject:'المادة',start_focus:'ابدأ التركيز',pause:'إيقاف مؤقت',resume:'استئناف',stop_log:'أنهِ وسجّل',skip_break:'تخطّي الاستراحة',ready:'جاهز',focusing:'تركيز: {s}',brk:'استراحة',pbrk:'استراحة الصلاة',paused:'متوقف مؤقتاً',focus_block:'جلسة تركيز',rest_eyes:'أرح عينيك',pray_time:'حان وقت الصلاة',
+today:'اليوم',rest_today:'اليوم يوم راحتك. مراجعة خفيفة فقط، ونم جيداً.',next_up:'التالي: {s}، ويتبقى نحو {t} اليوم.',goal_done:'اكتملت أهداف اليوم. أي وقت إضافي مكسب.',catch:'تعويض: +{t} اليوم عن الساعات الفائتة في آخر ٣ أيام.',rest:'راحة',weak:'يحتاج جهداً',
+rev_title:'مراجعات مستحقة',rev_none:'لا مراجعات الآن. المواضيع التي تعلّمها في الخطة تعود بعد ١ و٣ و٧ و٢١ يوماً.',reviewed:'راجعتها',forgot:'نسيتها',mastered:'متقن',due:'المراجعة مستحقة',in_d:'مراجعة بعد {n} يوم',
+prayer_title:'مواقيت الصلاة',fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء',next_pr:'التالية: {p} بعد {t}',pray_first:'وقت الصلاة قريب. صلِّ أولاً ثم ادرس.',shortened:'قُصّرت الجلسة إلى {n} دقيقة لتصلي في وقتها.',
+ci_title:'متابعة يومية',ci_energy:'طاقتك اليوم (١ منخفضة، ٥ عالية)',ci_focus:'كيف كان تركيزك؟ (١ ضعيف، ٥ ممتاز)',ci_note:'ما الذي شتّتك؟ (اختياري)',save:'حفظ',saved_ci:'تم الحفظ لهذا اليوم',
+manual:'سجّل وقتاً يدوياً',add:'إضافة',sessions_today:'جلسات اليوم',no_sessions:'لا جلسات بعد. ابدأ جلسة تركيز بالأعلى.',logged:'سُجّل {t} في {s}',goal_reached:'تحقق هدف اليوم. أحسنت.',
+remind:'بدأ وقت دراستك الساعة {t}. ابدأ أول جلسة.',
+week_title:'جدولك الأسبوعي',week_note:'مبني على هدفك اليومي وأوزان المواد. يوم راحة واحد مضمّن. المواد الضعيفة تأخذ وقتاً أكثر.',today_tag:'(اليوم)',
+topics_title:'قائمة المواضيع',topics_note:'علّم الموضوع عند إنهاء دراسته. ثم يعود للمراجعة.',add_topic:'أضف موضوعاً',
+pr_title:'أسئلة تدريبية',pr_note:'الأسئلة للتدريب وكُتبت لهذا التطبيق وليست من امتحانات سابقة. تأكد دائماً من المعلومة في كتابك.',how_many:'العدد',practice_mode:'تدريب (تصحيح فوري)',mock_mode:'امتحان تجريبي بوقت',all_subj:'كل المواد',bank_info:'{n} سؤالاً في البنك.',
+q_of:'السؤال {i} من {n}',next:'التالي',prev:'السابق',finish:'إنهاء',explain:'الشرح',time_left:'الوقت المتبقي',answered:'أجبت {a}/{n}',score:'النتيجة',review_wrong:'أسئلة للمراجعة',perfect:'لا إجابات خاطئة. ممتاز.',again:'العودة للتدريب',breakdown:'حسب المادة',your_answer:'إجابتك',correct_ans:'الإجابة الصحيحة',none_q:'لا أسئلة لهذه المادة بعد.',
+st_week:'ساعات هذا الأسبوع',st_streak:'أيام متتالية',st_topics:'مواضيع منجزة',st_mcq:'دقة الأسئلة',last7:'آخر ٧ أيام (ساعات)',goal_hit:'تحقق هدف اليوم في {n} من آخر ٧ أيام.',by_subj:'الوقت حسب المادة، آخر ١٤ يوماً',aim:'الهدف',
+best_time:'أفضل وقت لدراستك',morning:'الصباح',afternoon:'بعد الظهر',evening:'المساء',night:'الليل',insight_none:'سجّل جلسات أكثر لمعرفة أفضل وقت في اليوم.',insight:'معظم دراستك في {p} ({n}٪).',avg_ci:'متوسط هذا الأسبوع: الطاقة {e}/5، التركيز {f}/5.',
+mcq_log:'سجل التدرّب على الأسئلة',done:'المُنجز',correct:'الصحيح',no_mcq:'لم تسجّل تدريباً بعد.',mock_hist:'سجل الامتحانات التجريبية',no_mock:'لا امتحانات تجريبية بعد.',
+set_rhythm:'الامتحان والإيقاع اليومي',exam_date:'تاريخ الامتحان',daily_goal:'هدف الدراسة اليومي (ساعات)',focus_min:'التركيز (دقيقة)',break_min:'الاستراحة (دقيقة)',rest_day:'يوم الراحة',start_time:'وقت البدء اليومي',
+set_prayer:'مواقيت الصلاة',city:'المدينة',method:'طريقة الحساب',pray_pause:'حماية وقت الصلاة: تقصير جلسات الدراسة وإطالة الاستراحة حول الصلوات',pray_note:'تُحسب المواقيت على هاتفك من الموقع أعلاه وقد تختلف بضع دقائق عن تقويم مسجدك.',custom:'مخصص',
+m_egy:'الهيئة المصرية العامة',m_mwl:'رابطة العالم الإسلامي',m_umm:'أم القرى',
+set_subjects:'المواد وأوزانها',subj_note:'قارنها بمخطط امتحانك وعدّلها كما تشاء. الوزن الأعلى يعني وقتاً أكثر كل يوم.',new_subj:'مادة جديدة',add_subj:'أضف مادة',
+backup:'نسخة احتياطية',backup_note:'تُحفظ بياناتك في حسابك تلقائياً. النسخة الاحتياطية ملف ثانٍ للأمان.',bk_dl:'تنزيل نسخة',bk_copy:'نسخ النسخة',bk_imp:'استيراد نسخة',bk_ok:'تم تنزيل النسخة',bk_copied:'تم نسخ النسخة',bk_fail:'تعذّر الحفظ. استخدم نسخ النسخة.',bk_imported:'تم استيراد النسخة',bk_bad:'هذا الملف ليس نسخة صالحة.',
+install:'اختصار الهاتف والتذكير',install_note:'ثبّت التطبيق من زر التثبيت بالأعلى أو من قائمة المتصفح (إضافة إلى الشاشة الرئيسية). بعد التثبيت يفتح كتطبيق ويعمل دون إنترنت. بياناتك تبقى على هذا الجهاز، لذا استخدم النسخة الاحتياطية من حين لآخر.',
+rem_title:'التذكيرات والتثبيت',rem_note:'تعمل التذكيرات بأفضل شكل بعد تثبيت التطبيق على الشاشة الرئيسية. عند إغلاق التطبيق يعتمد وصولها على هاتفك والمتصفح. للتنبيه المضمون اضبط منبهاً في ساعة هاتفك أيضاً.',rem_off:'التذكيرات متوقفة',rem_on:'التذكيرات تعمل',rem_denied:'الإشعارات محظورة. اسمح بها من إعدادات الموقع في المتصفح.',rem_unsupported:'هذا المتصفح لا يعرض الإشعارات هنا.',rem_enable:'تشغيل التذكيرات',rem_disable:'إيقاف التذكيرات',rem_install:'تثبيت التطبيق',rem_ios:'على الآيفون: اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية، وافتح التطبيق من هناك. تحتاج التذكيرات إلى iOS 16.4 أو أحدث.',rem_start:'ذكّرني في وقت بدء الدراسة اليومي',rem_prayer:'ذكّرني قبل كل صلاة بخمس دقائق',rem_review:'ذكّرني الساعة 10:00 عند استحقاق المراجعة',n_start:'حان وقت الدراسة',n_start_b:'ابدأ أول جلسة تركيز.',n_prayer:'{p} بعد 5 دقائق',n_review:'{n} مواضيع تنتظر المراجعة',n_review_b:'افتح التطبيق لمراجعتها.',n_on:'التذكيرات تعمل',n_on_b:'سنذكّرك في وقت دراستك وقبل الصلوات.',rem_native_note:'تُجدول التذكيرات على هاتفك فتعمل حتى والتطبيق مغلق. افتح التطبيق مرة كل 10 أيام على الأقل لتبقى تذكيرات الصلاة محدّثة.',rem_exact_btn:'السماح بالمنبهات الدقيقة',rem_exact_note:'قد يؤخر أندرويد التذكيرات. اسمح بخيار المنبهات والتذكيرات لهذا التطبيق لتصل في موعدها.',rem_test:'أرسل منبهاً تجريبياً بعد دقيقة',rem_test_set:'ضُبط المنبه التجريبي بعد دقيقة. أغلق التطبيق وانتظر.',n_test:'منبه تجريبي',n_test_b:'المنبهات تعمل.',n_prayer_b:'استعد للصلاة.',n_tf:'انتهت جلسة التركيز',n_tf_b:'خذ استراحة.',n_tb:'انتهت الاستراحة',n_tb_b:'ابدأ جلسة التركيز التالية.',reset:'مسح كل البيانات',reset_confirm:'اضغط مرة أخرى للمسح الكامل',h:'س',m:'د'}};
+const DAYS={en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ar:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']};
+
+/* =============== helpers =============== */
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayKey=()=>dkey(new Date());
+const addDays=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return dkey(d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null;
+const lang=()=>(S&&S.settings.lang)||'en';
+function T(k,o){let s=(L[lang()]&&L[lang()][k])||L.en[k]||k;if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s}
+const fmtH=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?h+T('h')+' '+pad(r)+T('m'):r+T('m')};
+const fmtClock=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const dayNames=()=>DAYS[lang()];
+
+/* =============== question bank =============== */
+const BANK=[
+{id:'a1',s:'anat',q:'The deep inguinal ring is an opening in which layer?',o:['External oblique aponeurosis','Transversalis fascia','Internal oblique muscle','Conjoint tendon'],a:1,e:'The deep ring is a defect in the transversalis fascia, lateral to the inferior epigastric vessels. The superficial ring is in the external oblique aponeurosis.'},
+{id:'a2',s:'anat',q:'Which structure forms the lateral border of Hesselbach\'s triangle?',o:['Inguinal ligament','Rectus abdominis lateral border','Inferior epigastric vessels','Femoral artery'],a:2,e:'The triangle is bounded by the inferior epigastric vessels laterally, the lateral edge of rectus abdominis medially and the inguinal ligament inferiorly. Direct hernias pass through it.'},
+{id:'a3',s:'anat',q:'A femoral hernia sac emerges in which position relative to the pubic tubercle?',o:['Superomedial','Superolateral','Inferolateral','Directly above'],a:2,e:'Femoral hernias lie below and lateral to the pubic tubercle. Inguinal hernias lie above and medial.'},
+{id:'a4',s:'anat',q:'The cystic artery usually arises from which vessel?',o:['Left hepatic artery','Right hepatic artery','Gastroduodenal artery','Common hepatic artery'],a:1,e:'The cystic artery typically comes from the right hepatic artery and runs in Calot\'s triangle.'},
+{id:'a5',s:'anat',q:'Injury to the long thoracic nerve causes which sign?',o:['Wrist drop','Winged scapula','Claw hand','Foot drop'],a:1,e:'The long thoracic nerve supplies serratus anterior. Injury, for example during axillary dissection, causes a winged scapula.'},
+{id:'a6',s:'anat',q:'The left recurrent laryngeal nerve hooks around which structure?',o:['Left subclavian artery','Aortic arch','Left common carotid artery','Brachiocephalic trunk'],a:1,e:'On the left, the nerve loops under the aortic arch beside the ligamentum arteriosum. On the right it loops under the subclavian artery.'},
+{id:'a7',s:'anat',q:'The foregut blood supply (coeliac trunk) ends at which point of the duodenum?',o:['Duodenojejunal flexure','Entrance of the bile duct (second part)','Start of the first part','End of the third part'],a:1,e:'The foregut ends at the major duodenal papilla in the second part of the duodenum. Distal to it the SMA supplies the gut.'},
+{id:'a8',s:'anat',q:'Which part of the duodenum crosses between the SMA and the aorta?',o:['First','Second','Third','Fourth'],a:2,e:'The third part of the duodenum, along with the left renal vein, lies between the SMA and aorta. This is the basis of SMA syndrome.'},
+{id:'a9',s:'anat',q:'The marginal artery of Drummond connects which two arteries?',o:['Coeliac and SMA','SMA and IMA','IMA and internal iliac','Splenic and SMA'],a:1,e:'It links the superior and inferior mesenteric arteries. The splenic flexure is a watershed area prone to ischaemia.'},
+{id:'a10',s:'anat',q:'Lymph from the testis drains primarily to which nodes?',o:['Superficial inguinal','Deep inguinal','Para-aortic','Internal iliac'],a:2,e:'The testis develops near the kidney, so its lymph follows the testicular vessels to the para-aortic nodes. Scrotal skin drains to the inguinal nodes.'},
+{id:'a11',s:'anat',q:'The anal canal below the dentate line drains lymph mainly to which nodes?',o:['Internal iliac','Para-aortic','Superficial inguinal','Inferior mesenteric'],a:2,e:'Below the dentate line, lymph goes to the superficial inguinal nodes. Above it, to the internal iliac nodes.'},
+{id:'a12',s:'anat',q:'Which nerve supplies the motor function of the diaphragm?',o:['Vagus','Phrenic (C3-C5)','Intercostal','Long thoracic'],a:1,e:'The phrenic nerve, from C3, C4 and C5, gives motor supply. Diaphragmatic irritation refers pain to the shoulder tip.'},
+{id:'a13',s:'anat',q:'Fracture of the surgical neck of the humerus most likely injures which nerve?',o:['Radial','Axillary','Ulnar','Median'],a:1,e:'The axillary nerve winds around the surgical neck. Injury weakens the deltoid and causes loss of sensation over the regimental badge area.'},
+{id:'a14',s:'anat',q:'Foot drop after a fracture of the fibular neck is due to injury of which nerve?',o:['Tibial','Common peroneal','Sural','Femoral'],a:1,e:'The common peroneal nerve winds around the fibular neck. Injury paralyses dorsiflexors and evertors.'},
+{id:'a15',s:'anat',q:'In parotid surgery, the facial nerve lies in relation to the retromandibular vein as:',o:['Deep to it','Superficial to it','Medial to the carotid','Posterior to the mastoid only'],a:1,e:'The facial nerve branches lie superficial to the retromandibular vein and external carotid artery within the gland.'},
+{id:'a16',s:'anat',q:'The superior rectal vein drains into which vein?',o:['Internal iliac vein','Inferior mesenteric vein','Superior mesenteric vein','Internal pudendal vein'],a:1,e:'The superior rectal vein drains to the portal system through the inferior mesenteric vein. Middle and inferior rectal veins drain to the systemic system, forming a portosystemic anastomosis.'},
+{id:'p1',s:'phys',q:'What is the earliest ECG change of hyperkalaemia?',o:['Prolonged PR interval','Peaked T waves','Wide QRS','Sine wave pattern'],a:1,e:'Peaked T waves appear first. Later come PR prolongation, loss of P waves, wide QRS and a sine wave.'},
+{id:'p2',s:'phys',q:'According to ATLS, blood loss of 15 to 30% of blood volume is which class of haemorrhage?',o:['Class I','Class II','Class III','Class IV'],a:1,e:'Class II is 15 to 30% (about 750 to 1500 mL in a 70 kg adult): tachycardia, normal systolic pressure and a narrowed pulse pressure.'},
+{id:'p3',s:'phys',q:'Persistent vomiting from pyloric stenosis causes which metabolic picture?',o:['Hyperchloraemic acidosis','Hypochloraemic hypokalaemic alkalosis','Hyperkalaemic acidosis','Hypernatraemic alkalosis'],a:1,e:'Loss of gastric HCl gives hypochloraemic, hypokalaemic metabolic alkalosis. Late, the kidney excretes acid urine despite alkalosis (paradoxical aciduria).'},
+{id:'p4',s:'phys',q:'Which cells secrete intrinsic factor?',o:['Chief cells','G cells','Parietal cells','Mucous neck cells'],a:2,e:'Parietal cells secrete HCl and intrinsic factor. Gastrectomy therefore leads to vitamin B12 deficiency.'},
+{id:'p5',s:'phys',q:'The main stimulus for secretin release is:',o:['Fat in the duodenum','Acid in the duodenum','Gastric distension','Vagal stimulation'],a:1,e:'Acid in the duodenum releases secretin from S cells. It stimulates pancreatic bicarbonate secretion.'},
+{id:'p6',s:'phys',q:'Cholecystokinin has which effect?',o:['Relaxes gallbladder','Contracts gallbladder and relaxes sphincter of Oddi','Increases gastric emptying','Stimulates bicarbonate only'],a:1,e:'CCK, released by I cells in response to fat and amino acids, contracts the gallbladder, relaxes the sphincter of Oddi and stimulates pancreatic enzyme secretion.'},
+{id:'p7',s:'phys',q:'After terminal ileal resection, which absorption is impaired?',o:['Iron and folate','Vitamin B12 and bile salts','Calcium only','Glucose'],a:1,e:'The terminal ileum absorbs vitamin B12 and recycles bile salts. Loss causes B12 deficiency and bile salt diarrhoea.'},
+{id:'p8',s:'phys',q:'Which clotting factors are vitamin K dependent?',o:['I, V, VIII, XI','II, VII, IX, X','III, IV, XII','V, VIII, XIII'],a:1,e:'Factors II, VII, IX and X, plus proteins C and S, need vitamin K for carboxylation.'},
+{id:'p9',s:'phys',q:'Unfractionated heparin therapy is monitored using:',o:['PT/INR','aPTT','Bleeding time','Thrombin time only'],a:1,e:'Heparin acts through antithrombin on the intrinsic and common pathway, so aPTT is used. Warfarin is monitored with PT/INR.'},
+{id:'p10',s:'phys',q:'The sodium and chloride concentration of 0.9% saline is approximately:',o:['77 mmol/L each','130 mmol/L each','154 mmol/L each','308 mmol/L each'],a:2,e:'0.9% saline contains 154 mmol/L of sodium and chloride. Large volumes can cause hyperchloraemic metabolic acidosis.'},
+{id:'p11',s:'phys',q:'Which change shifts the oxygen-haemoglobin dissociation curve to the right?',o:['Increased pH','Decreased temperature','Increased 2,3-DPG','Decreased CO2'],a:2,e:'Right shift (less affinity, more oxygen unloading) occurs with raised CO2, H+, temperature and 2,3-DPG.'},
+{id:'p12',s:'phys',q:'Neurogenic shock typically presents with:',o:['Hypotension and tachycardia','Hypotension and bradycardia','Hypertension and bradycardia','Hypotension with cold peripheries'],a:1,e:'Loss of sympathetic tone gives hypotension with bradycardia and warm, vasodilated peripheries.'},
+{id:'p13',s:'phys',q:'In the flow phase of the metabolic response to injury, which is true?',o:['Metabolic rate falls','Catabolism and gluconeogenesis increase','Insulin sensitivity increases','Urinary nitrogen falls'],a:1,e:'The flow phase has raised metabolic rate, protein catabolism, gluconeogenesis, insulin resistance and increased urinary nitrogen loss.'},
+{id:'t1',s:'path',q:'Which cell predominates in the first 24 hours of acute inflammation?',o:['Lymphocyte','Neutrophil','Macrophage','Eosinophil'],a:1,e:'Neutrophils arrive first. Monocytes and macrophages dominate later, from about 24 to 48 hours.'},
+{id:'t2',s:'path',q:'Vitamin C is required in collagen synthesis for:',o:['Cross-linking by lysyl oxidase','Hydroxylation of proline and lysine','Glycosylation of hydroxylysine','Secretion of procollagen'],a:1,e:'Vitamin C is a cofactor for hydroxylation of proline and lysine. Deficiency (scurvy) gives poor wound healing.'},
+{id:'t3',s:'path',q:'A keloid differs from a hypertrophic scar because it:',o:['Regresses with time','Extends beyond the original wound margin','Contains no collagen','Appears only on the face'],a:1,e:'Keloids grow beyond the wound edges and rarely regress. Hypertrophic scars stay within the margins and often improve.'},
+{id:'t4',s:'path',q:'Barrett\'s oesophagus is which type of change?',o:['Squamous to columnar metaplasia','Hyperplasia','Dysplasia only','Atrophy'],a:0,e:'Chronic reflux converts squamous epithelium to intestinal-type columnar epithelium. It predisposes to adenocarcinoma.'},
+{id:'t5',s:'path',q:'Mutation of which gene underlies familial adenomatous polyposis?',o:['p53','APC','BRCA1','RET'],a:1,e:'APC is a tumour suppressor gene on chromosome 5. FAP carries almost a 100% risk of colorectal cancer without colectomy.'},
+{id:'t6',s:'path',q:'Virchow\'s node is located in the:',o:['Left supraclavicular fossa','Right axilla','Left groin','Para-aortic region'],a:0,e:'The left supraclavicular node (Troisier sign) can signal metastatic abdominal malignancy, classically gastric cancer.'},
+{id:'t7',s:'path',q:'Which thyroid cancer spreads mainly by the blood stream?',o:['Papillary','Follicular','Medullary','Anaplastic only through lymphatics'],a:1,e:'Follicular carcinoma spreads haematogenously, to lung and bone. Papillary spreads by lymphatics.'},
+{id:'t8',s:'path',q:'Medullary thyroid carcinoma arises from which cells and secretes what?',o:['Follicular cells, thyroglobulin','Parafollicular C cells, calcitonin','Hurthle cells, PTH','Chief cells, calcitonin'],a:1,e:'It arises from parafollicular C cells, secretes calcitonin, and may be part of MEN2 (RET mutation).'},
+{id:'t9',s:'path',q:'Virchow\'s triad of thrombosis consists of:',o:['Stasis, endothelial injury, hypercoagulability','Fever, pain, swelling','Hypoxia, acidosis, stasis','Platelets, fibrin, calcium'],a:0,e:'Venous stasis, endothelial injury and a hypercoagulable state predispose to thrombosis.'},
+{id:'t10',s:'path',q:'Fat necrosis with saponification is characteristic of:',o:['Tuberculosis','Acute pancreatitis','Myocardial infarction','Cerebral infarction'],a:1,e:'Released lipase digests fat, which combines with calcium to form soaps. Cerebral infarction gives liquefactive necrosis and TB gives caseous necrosis.'},
+{id:'t11',s:'path',q:'Non-caseating granulomas and skip lesions suggest:',o:['Ulcerative colitis','Crohn\'s disease','Ischaemic colitis','Diverticulitis'],a:1,e:'Crohn\'s disease is transmural with skip lesions and non-caseating granulomas. Ulcerative colitis is mucosal and continuous from the rectum.'},
+{id:'t12',s:'path',q:'Carcinoma in situ means:',o:['Invasion into the muscle layer','Full-thickness dysplasia without breach of basement membrane','Lymph node spread only','Benign hyperplasia'],a:1,e:'The cells show full-thickness atypia but have not crossed the basement membrane.'},
+{id:'t13',s:'path',q:'Which tumour marker is most associated with hepatocellular carcinoma?',o:['CEA','AFP','CA 19-9','CA 125'],a:1,e:'AFP is raised in hepatocellular carcinoma. CEA relates to colorectal cancer, CA 19-9 to pancreatic and biliary cancer.'},
+{id:'t14',s:'path',q:'Fat embolism syndrome classically presents with:',o:['Chest pain and haemoptysis only','Respiratory distress, confusion and petechial rash 24 to 72 hours after long bone fracture','Fever and jaundice','Hypertension and bradycardia'],a:1,e:'Hypoxia, neurological changes and a petechial rash typically follow long bone fractures after a delay of one to three days.'},
+{id:'g1',s:'gs',q:'In the ATLS primary survey, the first step is:',o:['Circulation with haemorrhage control','Airway with cervical spine protection','Disability','Exposure'],a:1,e:'The sequence is Airway with C-spine protection, Breathing, Circulation with haemorrhage control, Disability, Exposure.'},
+{id:'g2',s:'gs',q:'A 70 kg adult has 40% total body surface area burns. By the Parkland formula (4 mL x kg x %TBSA), how much fluid should be given in the first 8 hours?',o:['2800 mL','5600 mL','11200 mL','8400 mL'],a:1,e:'4 x 70 x 40 = 11,200 mL over 24 hours. Half (5,600 mL) is given in the first 8 hours from the time of burn.'},
+{id:'g3',s:'gs',q:'Which suture is a monofilament, non-absorbable material?',o:['Polyglactin (Vicryl)','Polypropylene (Prolene)','Catgut','Polyglycolic acid'],a:1,e:'Polypropylene is a monofilament non-absorbable suture. Vicryl and polyglycolic acid are absorbable braided sutures.'},
+{id:'g4',s:'gs',q:'An elective colon resection with bowel preparation is which wound class?',o:['Clean','Clean-contaminated','Contaminated','Dirty'],a:1,e:'Entry to the GI tract under controlled conditions without gross spillage is clean-contaminated.'},
+{id:'g5',s:'gs',q:'A hypotensive patient with absent breath sounds on one side, distended neck veins and tracheal deviation needs:',o:['Chest X-ray first','Immediate decompression','CT chest','Intubation only'],a:1,e:'Tension pneumothorax is a clinical diagnosis. Treat immediately with needle or finger decompression and then a chest drain.'},
+{id:'g6',s:'gs',q:'A usual urine output target in adult resuscitation is:',o:['0.1 mL/kg/h','0.5 mL/kg/h','2 mL/kg/h','5 mL/kg/h'],a:1,e:'About 0.5 mL/kg/h in adults (1 mL/kg/h in children) shows adequate organ perfusion.'},
+{id:'g7',s:'gs',q:'Prophylactic antibiotics are best given:',o:['The day before surgery','Within 60 minutes before incision','After wound closure','Only if infection appears'],a:1,e:'Give them within 60 minutes before the incision so tissue levels are adequate when the wound is made.'},
+{id:'g8',s:'gs',q:'A Glasgow Coma Scale score of 8 or less generally indicates the need for:',o:['Observation only','Definitive airway','Oral fluids','Discharge'],a:1,e:'GCS 8 or less means the patient cannot protect the airway. Secure a definitive airway.'},
+{id:'g9',s:'gs',q:'Fever, jaundice and right upper quadrant pain form which triad?',o:['Beck\'s','Charcot\'s','Cushing\'s','Whipple\'s'],a:1,e:'Charcot\'s triad indicates ascending cholangitis. Adding hypotension and confusion gives Reynolds\' pentad.'},
+{id:'g10',s:'gs',q:'The most common organism causing surgical site infection is:',o:['Staphylococcus aureus','Pseudomonas aeruginosa','Candida albicans','Clostridium difficile'],a:0,e:'Staphylococcus aureus is the most frequent cause of surgical site infection overall. Gut organisms dominate after bowel surgery.'}
+];
+
+/* =============== state =============== */
+const IV=[1,3,7,21];
+function topics(a){return a.map(t=>({t,done:false}))}
+function defaults(){
+  const ex=new Date();ex.setMonth(ex.getMonth()+3);
+  return {v:3,start:todayKey(),
+  settings:{examDate:dkey(ex),dailyGoal:5,focus:50,brk:10,rest:5,lang:'en',startTime:'17:00',
+    prayer:{city:'Khartoum',lat:15.5007,lng:32.5599,method:'egy',pause:true}},
+  subjects:[
+    {id:'anat',name:'Surgical Anatomy',weight:35,topics:topics(['Abdominal wall and inguinal region','Peritoneum, stomach and intestines','Liver, biliary tree, pancreas, spleen','Thorax and mediastinum','Head and neck, thyroid and parathyroid','Upper limb: vessels and nerves','Lower limb: vessels and nerves','Pelvis, perineum and rectum','Vascular and lymphatic anatomy','Embryology relevant to surgery'])},
+    {id:'phys',name:'Physiology',weight:25,topics:topics(['Fluid, electrolytes and acid-base','Shock and haemodynamics','GI physiology and hormones','Liver, bile and pancreatic function','Respiratory and renal physiology','Endocrine and metabolic response to trauma','Haemostasis and coagulation','Nutrition'])},
+    {id:'path',name:'Pathology',weight:25,topics:topics(['Cell injury and inflammation','Wound healing and repair','Neoplasia and tumour biology','Thrombosis, embolism and infarction','Disorders of the GI tract','Disorders of liver, biliary tree, pancreas','Breast and thyroid pathology','Surgical infection and microbiology basics'])},
+    {id:'gs',name:'General Surgery Knowledge',weight:15,topics:topics(['Pre- and post-operative care','Trauma and ATLS principles','Burns','Sutures, wounds and drains','Transfusion','Anaesthesia and analgesia basics','Common surgical emergencies'])}
+  ],sessions:[],mcq:[],checkins:[],mocks:[],qstats:{}};
+}
+function norm(d){
+  const b=defaults(),o=Object.assign({},b,d);
+  const hadV=(d.v||1);
+  o.settings=Object.assign({},b.settings,d.settings||{});
+  o.settings.prayer=Object.assign({},b.settings.prayer,(d.settings&&d.settings.prayer)||{});
+  ['sessions','mcq','checkins','mocks'].forEach(k=>o[k]=Array.isArray(d[k])?d[k]:[]);
+  o.qstats=d.qstats||{};
+  o.start=d.start||todayKey();
+  o.subjects=Array.isArray(d.subjects)&&d.subjects.length?d.subjects:b.subjects;
+  if(hadV<2&&!o.sessions.length)o.subjects=b.subjects;
+  o.subjects.forEach(s=>s.topics=(s.topics||[]).map(t=>{
+    if(t.done&&t.next===undefined&&!t.mastered){t.step=0;t.next=addDays(todayKey(),1)}
+    return t}));
+  o.v=3;return o;
+}
+S=defaults();
+let timer=null;
+try{const t=JSON.parse(localStorage.getItem('p1-timer')||'null');if(t&&t.phase)timer=t}catch(e){}
+
+/* =============== persistence =============== */
+let dbDoc=null,saveT=null;
+function localSave(){try{localStorage.setItem('p1-state',JSON.stringify(S))}catch(e){}}
+function setSaveState(t){$('save-state').textContent=t}
+function save(){
+  localSave();setSaveState('…');
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    if(!dbDoc){setSaveState('Saved on this device');return}
+    try{await dbDoc.set(JSON.parse(JSON.stringify(S)));setSaveState('Saved to your account')}
+    catch(e){setSaveState('Saved on this device only')}
+  },700);
+}
+function saveTimer(){try{timer?localStorage.setItem('p1-timer',JSON.stringify(timer)):localStorage.removeItem('p1-timer')}catch(e){}}
+async function load(){
+  try{const l=JSON.parse(localStorage.getItem('p1-state')||'null');if(l&&l.subjects)S=norm(l)}catch(e){}
+  render();
+  try{
+    if(!window.claude||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    dbDoc=db.doc('data/users/'+id+'/studydata');
+    const snap=await Promise.race([dbDoc.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),8000))]);
+    if(snap.exists){const d=snap.data();if(d&&d.subjects){S=norm(JSON.parse(JSON.stringify(d)));localSave();render();if((d.v||1)<3)dbDoc.set(JSON.parse(JSON.stringify(S))).catch(()=>{})}}
+    else{await dbDoc.set(JSON.parse(JSON.stringify(S)))}
+    setSaveState('Saved to your account');
+  }catch(e){dbDoc=null;setSaveState('Saved on this device only')}
+}
+
+/* =============== prayer times =============== */
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,fix=(a,n)=>{a=a-n*Math.floor(a/n);return a<0?a+n:a};
+const METHODS={egy:{f:19.5,i:17.5},mwl:{f:18,i:17},umm:{f:18.5,i:'90min'}};
+const CITIES={Khartoum:[15.5007,32.5599],Omdurman:[15.6445,32.4777],'Port Sudan':[19.6158,37.2164],'Wad Madani':[14.4012,33.5199],Kassala:[15.451,36.4],Cairo:[30.0444,31.2357],Riyadh:[24.7136,46.6753],Jeddah:[21.4858,39.1925],Doha:[25.2854,51.531]};
+function prayerTimes(date,lat,lng,mk){
+  const m=METHODS[mk]||METHODS.egy,tz=-date.getTimezoneOffset()/60;
+  const jd=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5+2440587.5;
+  const D=jd-2451545.0+0.5;
+  const g=fix(357.529+0.98560028*D,360),q=fix(280.459+0.98564736*D,360);
+  const Ls=fix(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g)),360);
+  const e=23.439-0.00000036*D;
+  const RA=fix(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(Ls)),Math.cos(rad(Ls))))/15,24);
+  const eqt=q/15-RA,dec=deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(Ls))));
+  const eq=((eqt+12)%24+24)%24-12;
+  const ang=a=>{const v=(-Math.sin(rad(a))-Math.sin(rad(dec))*Math.sin(rad(lat)))/(Math.cos(rad(dec))*Math.cos(rad(lat)));return deg(Math.acos(Math.max(-1,Math.min(1,v))))/15};
+  const noon=12+tz-lng/15-eq;
+  const asrA=-deg(Math.atan(1/(1+Math.tan(rad(Math.abs(lat-dec))))));
+  const maghrib=noon+ang(0.833);
+  const h={fajr:noon-ang(m.f),sunrise:noon-ang(0.833),dhuhr:noon+0.0167,asr:noon+ang(asrA),maghrib:maghrib,isha:m.i==='90min'?maghrib+1.5:noon+ang(m.i)};
+  const base=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),out={};
+  for(const k in h)out[k]=new Date(base+Math.round(h[k]*3600000));
+  return out;
+}
+function todayPrayers(d){const p=S.settings.prayer;return prayerTimes(d||new Date(),+p.lat,+p.lng,p.method)}
+function nextPrayer(now){
+  const keys=['fajr','dhuhr','asr','maghrib','isha'];
+  for(let day=0;day<2;day++){
+    const d=new Date(now);d.setDate(d.getDate()+day);const t=todayPrayers(d);
+    for(const k of keys)if(t[k]>now)return{k,time:t[k]};
+  }
+  return null;
+}
+
+/* =============== logic =============== */
+const subjById=id=>S.subjects.find(s=>s.id===id);
+const subjName=id=>(subjById(id)||{name:'Other'}).name;
+const isRest=d=>d.getDay()===+S.settings.rest;
+function minutesOn(k,sj){return S.sessions.filter(x=>x.date===k&&(!sj||x.subj===sj)).reduce((a,b)=>a+b.min,0)}
+function accOf(sid){const e=S.mcq.filter(x=>x.subj===sid),n=e.reduce((a,b)=>a+b.n,0),c=e.reduce((a,b)=>a+b.c,0);return n?{n,acc:c/n}:null}
+function isWeak(sid){const a=accOf(sid);return !!(a&&a.n>=10&&a.acc<0.6)}
+function catchup(){
+  const goal=S.settings.dailyGoal*60;let deficit=0;
+  for(let i=1;i<=3;i++){const k=addDays(todayKey(),-i);if(k<S.start)continue;const d=new Date(k+'T00:00:00');if(isRest(d))continue;deficit+=Math.max(0,goal-minutesOn(k))}
+  return Math.min(Math.round(deficit/3/5)*5,45);
+}
+function goalMinFor(d){const t=dkey(d)===todayKey();return S.settings.dailyGoal*60+(t?catchup():0)}
+function targets(d){
+  if(isRest(d))return{};
+  const g=goalMinFor(d),ew=s=>(+s.weight||0)*(isWeak(s.id)?1.4:1),tw=S.subjects.reduce((a,s)=>a+ew(s),0)||1,o={};
+  S.subjects.forEach(s=>o[s.id]=Math.round(g*ew(s)/tw/5)*5);return o;
+}
+function logSession(subj,min,date){
+  min=Math.round(min);if(min<1)return;
+  const before=minutesOn(todayKey());
+  S.sessions.push({id:uid(),date:date||todayKey(),subj,min,h:new Date().getHours()});save();render();
+  const goal=goalMinFor(new Date());
+  if(before<goal&&before+min>=goal){toast(T('goal_reached'));const c=document.querySelector('.count');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+  else toast(T('logged',{t:fmtH(min),s:subjName(subj)}));
+}
+function logMcq(subj,n,c){S.mcq.push({date:todayKey(),subj,n,c})}
+function dueReviews(){const k=todayKey(),o=[];S.subjects.forEach(s=>s.topics.forEach((t,i)=>{if(t.done&&t.next&&t.next<=k)o.push({s,i,t})}));return o}
+function setDone(sid,i,v){
+  const t=subjById(sid).topics[i];t.done=v;
+  if(v){t.step=0;t.next=addDays(todayKey(),IV[0]);t.mastered=false}else{t.step=null;t.next=null;t.mastered=false}
+}
+function doReview(sid,i,ok){
+  const t=subjById(sid).topics[i];
+  if(ok){t.step=(t.step||0)+1;if(t.step>=IV.length){t.next=null;t.mastered=true}else t.next=addDays(todayKey(),IV[t.step])}
+  else{t.step=0;t.next=addDays(todayKey(),1)}
+}
+
+/* =============== timer =============== */
+const CIRC=282.74;
+function left(){if(!timer)return 0;return timer.pausedLeft!=null?timer.pausedLeft:Math.max(0,timer.endAt-Date.now())}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(c.currentTime+.4)}catch(e){}}
+function tick(){
+  if(timer&&timer.pausedLeft==null&&left()<=0){
+    if(timer.phase==='focus'){
+      logSession(timer.subj,timer.total/60000);
+      let ms=S.settings.brk*60000,pray=false;
+      if(S.settings.prayer.pause){const np=nextPrayer(new Date());if(np){const gap=np.time-Date.now();if(gap<ms+10*60000){ms=Math.max(ms,gap+15*60000);pray=true}}}
+      timer={phase:'break',subj:timer.subj,total:ms,endAt:Date.now()+ms,pausedLeft:null,pray};
+      beep();
+    }else{timer=null;beep()}
+    saveTimer();
+  }
+  renderTimer();
+  updatePrayerNext();
+  if(quiz&&quiz.mode==='mock'&&!quiz.done)updateMockClock();
+}
+function renderTimer(){
+  const idle=!timer,l=idle?S.settings.focus*60000:left(),total=idle?l:timer.total;
+  const m=Math.floor(l/60000),s=Math.floor(l%60000/1000);
+  $('clock').textContent=pad(m)+':'+pad(s);
+  $('ring-arc').style.strokeDashoffset=CIRC*(idle?1:Math.max(0,Math.min(1,l/total)));
+  const brk=timer&&timer.phase==='break',paused=timer&&timer.pausedLeft!=null;
+  $('phase-lbl').textContent=idle?T('ready'):brk?(timer.pray?T('pbrk'):T('brk')):paused?T('paused'):T('focusing',{s:subjName(timer.subj)});
+  $('clock-sub').textContent=brk?(timer.pray?T('pray_time'):T('rest_eyes')):T('focus_block');
+  $('ring').className='ring'+(idle?'':paused?' paused':brk?' brk':' run');
+  $('btn-start').hidden=!idle;
+  $('btn-pause').hidden=idle||brk;
+  $('btn-pause').textContent=paused?T('resume'):T('pause');
+  $('btn-stop').hidden=idle;
+  $('btn-stop').textContent=brk?T('skip_break'):T('stop_log');
+  $('subj-pick').disabled=!idle;
+  document.title=idle?T('title'):pad(m)+':'+pad(s)+' · '+(brk?T('brk'):subjName(timer.subj));
+}
+$('btn-start').onclick=()=>{
+  let mins=S.settings.focus;
+  if(S.settings.prayer.pause){
+    const np=nextPrayer(new Date());
+    if(np){
+      const gap=(np.time-Date.now())/60000;
+      if(gap<10){toast(T('pray_first'));return}
+      if(gap<mins+5){mins=Math.max(10,Math.floor(gap-5));toast(T('shortened',{n:mins}))}
+    }
+  }
+  const t=mins*60000;
+  timer={phase:'focus',subj:$('subj-pick').value,total:t,endAt:Date.now()+t,pausedLeft:null};
+  saveTimer();renderTimer();
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+};
+$('btn-pause').onclick=()=>{
+  if(!timer)return;
+  if(timer.pausedLeft!=null){timer.endAt=Date.now()+timer.pausedLeft;timer.pausedLeft=null}else timer.pausedLeft=left();
+  saveTimer();renderTimer();
+};
+$('btn-stop').onclick=()=>{
+  if(!timer)return;
+  if(timer.phase==='focus')logSession(timer.subj,(timer.total-left())/60000);
+  timer=null;saveTimer();render();
+};
+
+/* =============== ui bits =============== */
+let toastT=null,lastDays=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)}
+function fresh(id){const el=$(id);el.classList.add('fresh');setTimeout(()=>el.classList.remove('fresh'),1100)}
+function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),i=$('ind');if(!b)return;i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)'}
+addEventListener('resize',moveInd);
+function countUp(el,v){
+  if(v===null){el.textContent='–';return}
+  if(lastDays===v){el.textContent=v;return}
+  const from=lastDays==null?0:lastDays,t0=performance.now(),d=700;lastDays=v;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=v;return}
+  (function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(v-from)*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+function applyLang(){
+  const ar=lang()==='ar';
+  document.body.setAttribute('dir',ar?'rtl':'ltr');document.body.setAttribute('lang',ar?'ar':'en');
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=T(e.dataset.i18nPh));
+  $('lang-btn').textContent=ar?'EN':'ع';
+}
+function subjOptions(sel,all){sel.innerHTML=(all?'<option value="*">'+esc(T('all_subj'))+'</option>':'')+S.subjects.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')}
+function scaleHtml(id,val){return [1,2,3,4,5].map(n=>'<button data-ci="'+id+':'+n+'" aria-pressed="'+(val===n)+'">'+n+'</button>').join('')}
+let ci={energy:0,focus:0};
+
+/* =============== render =============== */
+function render(){
+  applyLang();
+  const now=new Date();
+  $('today-label').textContent=dayNames()[now.getDay()]+' '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear();
+  const dl=Math.ceil((new Date(S.settings.examDate+'T00:00:00')-new Date(todayKey()+'T00:00:00'))/864e5);
+  countUp($('days-left'),isNaN(dl)?null:Math.max(dl,0));
+  const keep=[$('subj-pick').value,$('man-subj').value,$('mcq-subj').value,$('q-subj').value];
+  [['subj-pick',0],['man-subj',0],['mcq-subj',0],['q-subj',1]].forEach(([id,all],i)=>{subjOptions($(id),all);if(keep[i]&&[...$(id).options].some(o=>o.value===keep[i]))$(id).value=keep[i]});
+  renderToday();renderPlan();renderPracticeSetup();renderProgress();renderSettings();renderTimer();updatePrayerNext();
+}
+function renderToday(){
+  const now=new Date(),key=todayKey(),T0=targets(now),goal=goalMinFor(now),total=minutesOn(key),cu=catchup();
+  $('today-total').textContent=isRest(now)?T('rest'):fmtH(total)+' / '+fmtH(goal);
+  $('today-bar').style.width=(isRest(now)?0:Math.min(100,total/goal*100))+'%';
+  let best=null,def=0;
+  S.subjects.forEach(s=>{const d=(T0[s.id]||0)-minutesOn(key,s.id);if(d>def){def=d;best=s}});
+  $('next-up').textContent=isRest(now)?T('rest_today'):best?T('next_up',{s:best.name,t:fmtH(def)}):T('goal_done');
+  $('catch').hidden=!(cu>0&&!isRest(now));$('catch').textContent=T('catch',{t:fmtH(cu)});
+  $('today-list').innerHTML=isRest(now)?'':S.subjects.map(s=>{
+    const t=T0[s.id]||0,d=minutesOn(key,s.id),p=t?Math.min(100,d/t*100):0;
+    return '<div class="item"><div class="top"><span>'+esc(s.name)+(isWeak(s.id)?'<span class="pill">'+esc(T('weak'))+'</span>':'')+'</span><span>'+fmtH(d)+' / '+fmtH(t)+'</span></div><div class="bar"><i style="width:'+p+'%"></i></div></div>';
+  }).join('');
+  const due=dueReviews();
+  $('rev-list').innerHTML=due.length?due.map(r=>'<div class="rev"><div class="nm">'+esc(r.t.t)+'<small>'+esc(r.s.name)+'</small></div><div class="row"><button class="btn sm pri" data-rv="'+esc(r.s.id)+':'+r.i+':1">'+esc(T('reviewed'))+'</button><button class="btn sm" data-rv="'+esc(r.s.id)+':'+r.i+':0">'+esc(T('forgot'))+'</button></div></div>').join(''):'<p class="empty" style="margin:0">'+esc(T('rev_none'))+'</p>';
+  const ls=S.sessions.filter(x=>x.date===key).slice().reverse();
+  $('today-log').innerHTML=ls.length?ls.map(x=>'<div class="log"><span>'+esc(subjName(x.subj))+'</span><span>'+fmtH(x.min)+' <button class="btn sm" data-del="'+x.id+'" aria-label="Delete">×</button></span></div>').join(''):'<p class="empty">'+esc(T('no_sessions'))+'</p>';
+  const p=todayPrayers(),nx=nextPrayer(now);
+  $('pr-grid').innerHTML=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>'<div'+(nx&&nx.k===k&&nx.time.toDateString()===now.toDateString()?' class="nx"':'')+'>'+esc(T(k))+'<b>'+fmtClock(p[k])+'</b></div>').join('');
+  const c=S.checkins.find(x=>x.date===key);
+  if(c&&!ci.energy&&!ci.focus){ci.energy=c.energy;ci.focus=c.focus;$('ci-note').value=c.note||''}
+  $('ci-energy').innerHTML=scaleHtml('energy',ci.energy);$('ci-focus').innerHTML=scaleHtml('focus',ci.focus);
+  const st=S.settings.startTime,rb=$('remind');
+  const [hh,mm]=(st||'').split(':').map(Number);
+  const late=st&&(now.getHours()*60+now.getMinutes()>=hh*60+mm);
+  rb.hidden=!(late&&total===0&&!isRest(now)&&!timer);
+  rb.textContent=T('remind',{t:st});
+}
+function updatePrayerNext(){
+  const nx=nextPrayer(new Date());
+  $('pr-next').textContent=nx?T('next_pr',{p:T(nx.k),t:fmtH((nx.time-Date.now())/60000)}):'';
+}
+function renderPlan(){
+  const base=new Date(),dn=dayNames();let html='';
+  const ew=s=>(+s.weight||0)*(isWeak(s.id)?1.4:1);
+  const order=S.subjects.slice().sort((a,b)=>ew(b)-ew(a));
+  for(let i=0;i<7;i++){
+    const d=new Date(base);d.setDate(base.getDate()+i);const goal=goalMinFor(d);
+    const tag=i===0?' '+T('today_tag'):'';
+    if(isRest(d)){html+='<div class="item"><div class="top"><span>'+dn[d.getDay()]+tag+'</span><span>'+esc(T('rest'))+'</span></div></div>';continue}
+    const n=Math.min(3,order.length);
+    const pick=[];for(let k=0;k<n;k++){const s=order[(i*3+k)%order.length];if(!pick.includes(s))pick.push(s)}
+    const per=Math.round(goal/pick.length/5)*5;
+    html+='<div class="item"><div class="top"><span>'+dn[d.getDay()]+tag+'</span><span>'+fmtH(goal)+'</span></div><div class="note">'+pick.map(s=>esc(s.name)+' '+fmtH(per)).join(' · ')+'</div></div>';
+  }
+  $('week-plan').innerHTML=html;
+  const today=todayKey();
+  $('topics').innerHTML=S.subjects.map(s=>{
+    const done=s.topics.filter(t=>t.done).length;
+    return '<details data-sid="'+esc(s.id)+'"'+(openSet.has(s.id)?' open':'')+'><summary>'+esc(s.name)+'<span>'+done+'/'+s.topics.length+'</span></summary>'+
+    s.topics.map((t,i)=>{
+      let tag='';
+      if(t.mastered)tag='<span class="tag">'+esc(T('mastered'))+'</span>';
+      else if(t.done&&t.next)tag=t.next<=today?'<span class="tag due">'+esc(T('due'))+'</span>':'<span class="tag">'+esc(T('in_d',{n:Math.round((new Date(t.next)-new Date(today))/864e5)}))+'</span>';
+      return '<div class="topic'+(t.done?' done':'')+'"><input type="checkbox" id="tp-'+s.id+i+'" data-s="'+esc(s.id)+'" data-i="'+i+'"'+(t.done?' checked':'')+'><label for="tp-'+s.id+i+'">'+esc(t.t)+'</label>'+tag+'<button data-rt="'+esc(s.id)+':'+i+'" aria-label="Remove">×</button></div>';
+    }).join('')+
+    '<div class="row" style="margin-top:6px"><input type="text" placeholder="'+esc(T('add_topic'))+'" data-addt="'+esc(s.id)+'" style="flex:1 1 140px"><button class="btn sm" data-addb="'+esc(s.id)+'">'+esc(T('add'))+'</button></div></details>';
+  }).join('');
+}
+const openSet=new Set();
+const PARTS=[['morning',5,12],['afternoon',12,17],['evening',17,21],['night',21,29]];
+function partOf(h){const x=h<5?h+24:h;return PARTS.find(p=>x>=p[1]&&x<p[2])[0]}
+function renderProgress(){
+  let wk=0;for(let i=0;i<7;i++)wk+=minutesOn(addDays(todayKey(),-i));
+  $('st-week').textContent=(wk/60).toFixed(1);
+  let streak=0,i=minutesOn(todayKey())>0?0:1;
+  for(;i<365;i++){if(minutesOn(addDays(todayKey(),-i))>0)streak++;else break}
+  $('st-streak').textContent=streak;
+  const all=S.subjects.reduce((a,s)=>a+s.topics.length,0),dn=S.subjects.reduce((a,s)=>a+s.topics.filter(t=>t.done).length,0);
+  $('st-topics').textContent=all?Math.round(dn/all*100)+'%':'–';
+  const n=S.mcq.reduce((a,b)=>a+b.n,0),c=S.mcq.reduce((a,b)=>a+b.c,0);
+  $('st-mcq').textContent=n?Math.round(c/n*100)+'%':'–';
+  const days=[];for(let k=6;k>=0;k--)days.push(addDays(todayKey(),-k));
+  const vals=days.map(k=>minutesOn(k)/60),goal=S.settings.dailyGoal,mx=Math.max(goal,...vals,1);
+  $('chart7').innerHTML=days.map((k,j)=>'<div><span>'+vals[j].toFixed(1)+'</span><i style="height:'+(vals[j]/mx*100)+'%;animation-delay:'+(j*60)+'ms"'+(vals[j]>=goal?' class="hit"':'')+'></i><span>'+dayNames()[new Date(k+'T00:00:00').getDay()].slice(0,3)+'</span></div>').join('');
+  $('chart-note').textContent=T('goal_hit',{n:vals.filter(v=>v>=goal).length});
+  const sk=addDays(todayKey(),-13),tot0=S.sessions.filter(x=>x.date>=sk).reduce((a,b)=>a+b.min,0)||1,tw=S.subjects.reduce((a,s)=>a+(+s.weight||0),0)||1;
+  $('by-subj').innerHTML=S.subjects.map(s=>{
+    const m=S.sessions.filter(x=>x.subj===s.id&&x.date>=sk).reduce((a,b)=>a+b.min,0),share=m/tot0*100,want=(+s.weight||0)/tw*100,a=accOf(s.id);
+    return '<div class="item"><div class="top"><span>'+esc(s.name)+(isWeak(s.id)?'<span class="pill">'+esc(T('weak'))+'</span>':(a&&a.n>=10?'<span class="pill ok">'+Math.round(a.acc*100)+'%</span>':''))+'</span><span>'+fmtH(m)+' · '+Math.round(share)+'% ('+T('aim')+' '+Math.round(want)+'%)</span></div><div class="bar"><i style="width:'+share+'%"></i></div></div>';
+  }).join('');
+  const pm={morning:0,afternoon:0,evening:0,night:0};
+  S.sessions.forEach(x=>{if(typeof x.h==='number')pm[partOf(x.h)]+=x.min});
+  const pt=Object.values(pm).reduce((a,b)=>a+b,0);
+  $('by-part').innerHTML=Object.keys(pm).map(k=>'<div class="item"><div class="top"><span>'+esc(T(k))+'</span><span>'+fmtH(pm[k])+'</span></div><div class="bar"><i style="width:'+(pt?pm[k]/pt*100:0)+'%"></i></div></div>').join('');
+  let ins=T('insight_none');
+  if(pt>=120){const top=Object.keys(pm).sort((a,b)=>pm[b]-pm[a])[0];ins=T('insight',{p:T(top),n:Math.round(pm[top]/pt*100)})}
+  const cis=S.checkins.slice(-7);
+  if(cis.length>=2){const av=k=>(cis.reduce((a,b)=>a+(b[k]||0),0)/cis.length).toFixed(1);ins+=' '+T('avg_ci',{e:av('energy'),f:av('focus')})}
+  $('insight').textContent=ins;
+  const ml=S.mcq.slice(-6).reverse();
+  $('mcq-list').innerHTML=ml.length?ml.map(m=>'<div class="log"><span>'+esc(subjName(m.subj))+' · '+m.date.slice(5)+'</span><span>'+m.c+'/'+m.n+' ('+Math.round(m.c/m.n*100)+'%)</span></div>').join(''):'<p class="empty">'+esc(T('no_mcq'))+'</p>';
+  const mk=S.mocks.slice(-6).reverse();
+  $('mock-list').innerHTML=mk.length?mk.map(m=>'<div class="log"><span>'+m.date.slice(5)+' · '+m.n+' Q</span><span>'+m.c+'/'+m.n+' ('+Math.round(m.c/m.n*100)+'%)</span></div>').join(''):'<p class="empty">'+esc(T('no_mock'))+'</p>';
+}
+function renderSettings(){
+  const a=document.activeElement,ae=a&&a.id;
+  if(!['s-date','s-goal','s-focus','s-break','s-start','p-lat','p-lng'].includes(ae)){
+    $('s-date').value=S.settings.examDate;$('s-goal').value=S.settings.dailyGoal;$('s-focus').value=S.settings.focus;$('s-break').value=S.settings.brk;$('s-start').value=S.settings.startTime||'';
+    $('p-lat').value=S.settings.prayer.lat;$('p-lng').value=S.settings.prayer.lng;
+  }
+  $('s-rest').innerHTML=dayNames().map((d,i)=>'<option value="'+i+'"'+(i===+S.settings.rest?' selected':'')+'>'+d+'</option>').join('');
+  $('p-city').innerHTML=Object.keys(CITIES).map(c=>'<option value="'+esc(c)+'"'+(c===S.settings.prayer.city?' selected':'')+'>'+esc(c)+'</option>').join('')+'<option value="custom"'+(S.settings.prayer.city==='custom'?' selected':'')+'>'+esc(T('custom'))+'</option>';
+  $('p-method').innerHTML=[['egy','m_egy'],['mwl','m_mwl'],['umm','m_umm']].map(m=>'<option value="'+m[0]+'"'+(m[0]===S.settings.prayer.method?' selected':'')+'>'+esc(T(m[1]))+'</option>').join('');
+  $('p-pause').checked=!!S.settings.prayer.pause;
+  if(!(a&&a.closest&&a.closest('#subj-edit')))
+  $('subj-edit').innerHTML=S.subjects.map(s=>'<div class="subj-edit"><input type="text" value="'+esc(s.name)+'" data-sn="'+esc(s.id)+'" aria-label="Name"><input type="number" min="0" max="100" value="'+s.weight+'" data-sw="'+esc(s.id)+'" aria-label="Weight"><button class="btn sm warn" data-ds="'+esc(s.id)+'" aria-label="Delete">×</button></div>').join('');
+}
+
+/* =============== practice & mock =============== */
+let quiz=null;
+function renderPracticeSetup(){
+  $('bank-info').textContent=T('bank_info',{n:BANK.length});
+  $('quiz-setup').hidden=!!quiz;$('quiz-area').hidden=!quiz;
+  if(quiz)renderQuiz();
+}
+function buildQuiz(mode){
+  const sj=$('q-subj').value,n=+$('q-n').value;
+  let pool=BANK.filter(q=>sj==='*'||q.s===sj);
+  if(!pool.length){toast(T('none_q'));return}
+  const sc=q=>{const st=S.qstats[q.id];return Math.random()+(!st?2:0)+(st&&st.last===false?1.5:0)+(isWeak(q.s)?1:0)};
+  pool=pool.map(q=>({q,k:sc(q)})).sort((a,b)=>b.k-a.k).slice(0,Math.min(n,pool.length)).map(x=>x.q);
+  const qs=pool.map(q=>{const opts=q.o.map((t,i)=>({t,i}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}return{q,opts,sel:null}});
+  quiz={mode,qs,idx:0,done:false,start:Date.now(),limit:mode==='mock'?qs.length*90*1000:0};
+  renderPracticeSetup();
+}
+function updateMockClock(){
+  const el=$('mock-clock');if(!el)return;
+  const l=Math.max(0,quiz.limit-(Date.now()-quiz.start));
+  el.textContent=pad(Math.floor(l/60000))+':'+pad(Math.floor(l%60000/1000));
+  if(l<=0)finishQuiz();
+}
+function renderQuiz(){
+  const a=$('quiz-area');
+  if(quiz.done){renderResults();return}
+  const it=quiz.qs[quiz.idx],mock=quiz.mode==='mock',n=quiz.qs.length;
+  const answered=quiz.qs.filter(x=>x.sel!==null).length;
+  let h='<div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">'+esc(T('q_of',{i:quiz.idx+1,n}))+'</span>'+(mock?'<b id="mock-clock" style="font-family:var(--font-head);direction:ltr"></b>':'')+'</div>';
+  h+='<div class="dots">'+quiz.qs.map((x,i)=>'<i class="'+(i===quiz.idx?'on':x.sel!==null?(mock?'on':(x.opts[x.sel].i===x.q.a?'ok':'bad')):'')+'"></i>').join('')+'</div>';
+  h+='<div class="q">'+esc(it.q.q)+'</div>';
+  const reveal=!mock&&it.sel!==null;
+  h+=it.opts.map((o,i)=>{let c='opt';if(reveal){if(o.i===it.q.a)c+=' right';else if(i===it.sel)c+=' wrong'}else if(it.sel===i)c+=' sel';return '<button class="'+c+'" data-qa="'+i+'"'+(reveal?' disabled':'')+'>'+esc(o.t)+'</button>'}).join('');
+  if(reveal)h+='<div class="expl"><b>'+esc(T('explain'))+'</b><br>'+esc(it.q.e)+'</div>';
+  h+='<div class="row" style="margin-top:14px;justify-content:space-between">';
+  h+='<div class="row">'+(mock&&quiz.idx>0?'<button class="btn" data-qn="-1">'+esc(T('prev'))+'</button>':'')+'</div>';
+  h+='<div class="row">'+(mock?'<span class="note">'+esc(T('answered',{a:answered,n}))+'</span>':'');
+  if(quiz.idx<n-1)h+='<button class="btn pri" data-qn="1"'+(!mock&&it.sel===null?' disabled':'')+'>'+esc(T('next'))+'</button>';
+  else h+='<button class="btn pri" data-qfinish="1"'+(!mock&&it.sel===null?' disabled':'')+'>'+esc(T('finish'))+'</button>';
+  h+='</div></div>';
+  if(mock&&quiz.idx<n-1)h+='<div class="row" style="margin-top:10px"><button class="btn sm warn" data-qfinish="1">'+esc(T('finish'))+'</button></div>';
+  a.innerHTML=h;
+  if(mock)updateMockClock();
+}
+function finishQuiz(){
+  if(!quiz||quiz.done)return;
+  quiz.done=true;
+  const per={};let right=0;
+  quiz.qs.forEach(x=>{
+    const ok=x.sel!==null&&x.opts[x.sel].i===x.q.a;if(ok)right++;
+    if(x.sel===null)return;
+    const p=per[x.q.s]||(per[x.q.s]={n:0,c:0});p.n++;if(ok)p.c++;
+    const st=S.qstats[x.q.id]||(S.qstats[x.q.id]={seen:0,right:0});st.seen++;if(ok)st.right++;st.last=ok;
+  });
+  Object.keys(per).forEach(s=>logMcq(s,per[s].n,per[s].c));
+  quiz.right=right;quiz.per=per;
+  if(quiz.mode==='mock')S.mocks.push({date:todayKey(),n:quiz.qs.length,c:right,sec:Math.round((Date.now()-quiz.start)/1000)});
+  save();render();
+}
+function renderResults(){
+  const n=quiz.qs.length,pct=Math.round(quiz.right/n*100);
+  let h='<div class="lbl">'+esc(T('score'))+'</div><div class="score">'+quiz.right+'/'+n+' <span style="font-size:20px;color:var(--muted)">'+pct+'%</span></div>';
+  h+='<h2 style="margin-top:16px">'+esc(T('breakdown'))+'</h2><div class="list">'+Object.keys(quiz.per).map(s=>'<div class="item"><div class="top"><span>'+esc(subjName(s))+'</span><span>'+quiz.per[s].c+'/'+quiz.per[s].n+'</span></div><div class="bar"><i style="width:'+(quiz.per[s].c/quiz.per[s].n*100)+'%"></i></div></div>').join('')+'</div>';
+  const wrong=quiz.qs.filter(x=>!(x.sel!==null&&x.opts[x.sel].i===x.q.a));
+  h+='<h2 style="margin-top:16px">'+esc(T('review_wrong'))+'</h2>';
+  h+=wrong.length?wrong.map(x=>'<div style="padding:12px 0;border-top:1px solid var(--line)"><div class="q" style="font-size:15px">'+esc(x.q.q)+'</div>'+(x.sel!==null?'<div class="note">'+esc(T('your_answer'))+': '+esc(x.opts[x.sel].t)+'</div>':'')+'<div style="color:var(--ok);font-weight:600;font-size:14px">'+esc(T('correct_ans'))+': '+esc(x.q.o[x.q.a])+'</div><div class="expl">'+esc(x.q.e)+'</div></div>').join(''):'<p class="empty">'+esc(T('perfect'))+'</p>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn pri" id="q-again">'+esc(T('again'))+'</button></div>';
+  $('quiz-area').innerHTML=h;
+}
+
+/* =============== backup =============== */
+function backupJson(){return JSON.stringify(S,null,1)}
+async function doDownload(){
+  try{
+    const dl=window.claude&&claude.use?await claude.use('downloads'):null;
+    if(!dl){const b=new Blob([backupJson()],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='study-backup-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast(T('bk_ok'));return}
+    await dl.save({filename:'study-backup-'+todayKey()+'.json',data:backupJson()});toast(T('bk_ok'));
+  }catch(e){if(e&&e.code==='declined')return;toast(T('bk_fail'));$('bk-text').hidden=false;$('bk-text').value=backupJson()}
+}
+async function doCopy(){
+  const j=backupJson();
+  try{await navigator.clipboard.writeText(j);toast(T('bk_copied'))}
+  catch(e){$('bk-text').hidden=false;$('bk-text').value=j;$('bk-text').select();toast(T('bk_fail'))}
+}
+
+/* =============== events =============== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){
+    document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t.dataset.tab));
+    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b===t));
+    fresh('tab-'+t.dataset.tab);moveInd();window.scrollTo(0,0);return;
+  }
+  if(t.id==='lang-btn'){S.settings.lang=lang()==='ar'?'en':'ar';save();render();moveInd();return}
+  if(t.dataset.del){S.sessions=S.sessions.filter(x=>x.id!==t.dataset.del);save();render();return}
+  if(t.dataset.rt){const [sid,i]=t.dataset.rt.split(':');subjById(sid).topics.splice(+i,1);save();render();return}
+  if(t.dataset.addb){const sid=t.dataset.addb,inp=document.querySelector('[data-addt="'+sid+'"]'),v=inp.value.trim();if(v){subjById(sid).topics.push({t:v,done:false});openSet.add(sid);save();render()}return}
+  if(t.dataset.ds){if(S.subjects.length>1){S.subjects=S.subjects.filter(s=>s.id!==t.dataset.ds);save();render()}return}
+  if(t.dataset.rv){const [sid,i,ok]=t.dataset.rv.split(':');doReview(sid,+i,ok==='1');save();render();return}
+  if(t.dataset.ci){const [k,v]=t.dataset.ci.split(':');ci[k]=+v;$('ci-energy').innerHTML=scaleHtml('energy',ci.energy);$('ci-focus').innerHTML=scaleHtml('focus',ci.focus);return}
+  if(t.id==='ci-save'){
+    if(!ci.energy||!ci.focus)return;
+    const k=todayKey();S.checkins=S.checkins.filter(x=>x.date!==k);S.checkins.push({date:k,energy:ci.energy,focus:ci.focus,note:$('ci-note').value.trim()});
+    save();$('ci-state').textContent=T('saved_ci');renderProgress();return;
+  }
+  if(t.id==='q-practice'){buildQuiz('practice');return}
+  if(t.id==='q-mock'){buildQuiz('mock');return}
+  if(t.id==='q-again'){quiz=null;renderPracticeSetup();return}
+  if(t.dataset.qa!==undefined&&quiz){
+    const it=quiz.qs[quiz.idx];
+    if(quiz.mode==='practice'&&it.sel!==null)return;
+    it.sel=+t.dataset.qa;renderQuiz();return;
+  }
+  if(t.dataset.qn&&quiz){quiz.idx=Math.max(0,Math.min(quiz.qs.length-1,quiz.idx+ +t.dataset.qn));renderQuiz();return}
+  if(t.dataset.qfinish&&quiz){finishQuiz();return}
+  if(t.id==='bk-dl'){doDownload();return}
+  if(t.id==='bk-copy'){doCopy();return}
+  if(t.id==='bk-imp'){$('bk-file').click();return}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.sid){d.open?openSet.add(d.dataset.sid):openSet.delete(d.dataset.sid)}},true);
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.s!==undefined&&t.type==='checkbox'){setDone(t.dataset.s,+t.dataset.i,t.checked);save();render();return}
+  if(t.dataset.sn){subjById(t.dataset.sn).name=t.value.trim()||'Untitled';save();render();return}
+  if(t.dataset.sw){subjById(t.dataset.sw).weight=Math.max(0,+t.value||0);save();render();return}
+});
+function bindSetting(id,key,cast){$(id).addEventListener('change',()=>{const v=cast($(id).value);if(v!==null&&!(typeof v==='number'&&isNaN(v))){S.settings[key]=v;save();render()}})}
+bindSetting('s-date','examDate',v=>v||null);
+bindSetting('s-goal','dailyGoal',v=>Math.min(14,Math.max(1,+v)));
+bindSetting('s-focus','focus',v=>Math.min(120,Math.max(10,+v)));
+bindSetting('s-break','brk',v=>Math.min(30,Math.max(3,+v)));
+bindSetting('s-rest','rest',v=>+v);
+bindSetting('s-start','startTime',v=>v||'');
+$('p-city').addEventListener('change',()=>{const c=$('p-city').value;S.settings.prayer.city=c;if(CITIES[c]){S.settings.prayer.lat=CITIES[c][0];S.settings.prayer.lng=CITIES[c][1]}save();render()});
+$('p-lat').addEventListener('change',()=>{const v=+$('p-lat').value;if(v>=-66&&v<=66){S.settings.prayer.lat=v;S.settings.prayer.city='custom';save();render()}});
+$('p-lng').addEventListener('change',()=>{const v=+$('p-lng').value;if(v>=-180&&v<=180){S.settings.prayer.lng=v;S.settings.prayer.city='custom';save();render()}});
+$('p-method').addEventListener('change',()=>{S.settings.prayer.method=$('p-method').value;save();render()});
+$('p-pause').addEventListener('change',()=>{S.settings.prayer.pause=$('p-pause').checked;save()});
+$('man-add').onclick=()=>{const m=+$('man-min').value;if(m>0)logSession($('man-subj').value,m)};
+$('mcq-add').onclick=()=>{
+  const n=+$('mcq-n').value,c=+$('mcq-c').value;
+  if(n>0&&c>=0&&c<=n){logMcq($('mcq-subj').value,n,c);save();$('mcq-n').value='';$('mcq-c').value='';render()}
+};
+$('add-subj').onclick=()=>{const v=$('new-subj').value.trim();if(v){S.subjects.push({id:uid(),name:v,weight:10,topics:[]});$('new-subj').value='';save();render()}};
+$('bk-file').addEventListener('change',()=>{
+  const f=$('bk-file').files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.subjects))throw 0;S=norm(d);save();render();toast(T('bk_imported'))}catch(e){toast(T('bk_bad'))}$('bk-file').value=''};
+  r.readAsText(f);
+});
+let resetArmed=false;
+$('reset').onclick=()=>{
+  if(!resetArmed){resetArmed=true;$('reset').textContent=T('reset_confirm');setTimeout(()=>{resetArmed=false;$('reset').textContent=T('reset')},4000);return}
+  const l=lang();S=defaults();S.settings.lang=l;timer=null;quiz=null;saveTimer();save();render();resetArmed=false;
+};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.addt){document.querySelector('[data-addb="'+e.target.dataset.addt+'"]').click()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+
+/* =============== PWA: install and reminders =============== */
+const CAP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const LN=CAP&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+let nativePerm='prompt',nativeExact='granted';
+const NFD={on:false,start:true,prayer:true,review:true};
+function NF(){if(!S.settings.notif)S.settings.notif=Object.assign({},NFD);return S.settings.notif}
+let swReg=null,deferredInstall=null,syncT=null;
+const pwaOK='serviceWorker' in navigator&&/^https?:/.test(location.protocol);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(pwaOK&&!CAP){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{swReg=r;syncSchedule();tryPeriodic();renderRem()}).catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderRem()});
+addEventListener('appinstalled',()=>{deferredInstall=null;renderRem()});
+function dueCount(key){let c=0;S.subjects.forEach(s=>s.topics.forEach(t=>{if(t.done&&t.next&&t.next<=key)c++}));return c}
+function remItems(days,skipStart){
+  const n=NF(),out=[];if(!n.on)return out;
+  for(let off=0;off<(days||2);off++){
+    const d=new Date();d.setDate(d.getDate()+off);const key=dkey(d);
+    const add=(id,t,title,body)=>out.push({id:key+':'+id,at:t.getTime(),title,body});
+    if(!skipStart&&n.start&&S.settings.startTime&&!isRest(d)){const [h,m]=S.settings.startTime.split(':').map(Number);add('start',new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m),T('n_start'),T('n_start_b'))}
+    if(n.prayer){const p=todayPrayers(d);['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>add('p'+k,new Date(p[k].getTime()-5*60000),T('n_prayer',{p:T(k)}),CAP?T('n_prayer_b'):''))}
+    if(n.review){const c=dueCount(key);if(c)add('rev',new Date(d.getFullYear(),d.getMonth(),d.getDate(),10,0),T('n_review',{n:c}),T('n_review_b'))}
+  }
+  return out;
+}
+function firedSet(){try{return JSON.parse(localStorage.getItem('p1-fired')||'[]')}catch(e){return[]}}
+function markFired(id){
+  const f=firedSet();f.push(id);try{localStorage.setItem('p1-fired',JSON.stringify(f.slice(-80)))}catch(e){}
+  try{const sw=swReg&&swReg.active;if(sw)sw.postMessage({type:'fired',id})}catch(e){}
+}
+async function showNote(title,body,id){
+  const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:id,lang:lang(),dir:lang()==='ar'?'rtl':'ltr'};
+  try{if(swReg&&swReg.showNotification){await swReg.showNotification(title,opt);return}}catch(e){}
+  try{new Notification(title,opt)}catch(e){}
+}
+let lastChk=0;
+function checkReminders(){
+  if(CAP)return;
+  if(!('Notification' in window)||Notification.permission!=='granted'||!NF().on)return;
+  const now=Date.now();if(now-lastChk<20000)return;lastChk=now;
+  const fired=firedSet();
+  remItems().forEach(it=>{
+    if(it.at>now||now-it.at>2*3600000||fired.includes(it.id))return;
+    markFired(it.id);
+    if(it.id.endsWith(':start')&&minutesOn(todayKey())>0)return;
+    showNote(it.title,it.body,it.id);
+  });
+}
+function syncSchedule(){
+  if(CAP){scheduleNative();return}
+  const sw=swReg&&(swReg.active||swReg.waiting);if(!sw)return;
+  const items=remItems();
+  try{sw.postMessage({type:'schedule',items,fired:firedSet()})}catch(e){}
+  try{if('Notification' in window&&'showTrigger' in Notification.prototype&&window.TimestampTrigger&&Notification.permission==='granted'){const f=firedSet();items.forEach(it=>{if(it.at>Date.now()&&!f.includes(it.id))swReg.showNotification(it.title,{body:it.body,icon:'icon-192.png',tag:it.id,showTrigger:new TimestampTrigger(it.at)}).catch(()=>{})})}}catch(e){}
+}
+async function tryPeriodic(){try{if(swReg&&swReg.periodicSync&&NF().on&&Notification.permission==='granted')await swReg.periodicSync.register('p1-remind',{minInterval:15*60*1000})}catch(e){}}
+function renderRem(){
+  if(!$('rem-card'))return;
+  $('install-card').hidden=CAP;
+  if(CAP){
+    const n=NF(),on=!!LN&&n.on&&nativePerm==='granted';
+    $('rem-note').textContent=T('rem_native_note');
+    $('rem-status').textContent=!LN?T('rem_unsupported'):nativePerm==='denied'?T('rem_denied'):on?T('rem_on'):T('rem_off');
+    $('rem-enable').hidden=!LN||nativePerm==='denied'||on;
+    $('rem-opts').hidden=!on;$('rem-install').hidden=true;$('rem-ios').hidden=true;
+    $('rem-exact').hidden=!(on&&nativeExact==='denied');$('rem-exact-note').hidden=$('rem-exact').hidden;
+    $('rem-start').checked=!!n.start;$('rem-prayer').checked=!!n.prayer;$('rem-review').checked=!!n.review;
+    return;
+  }
+  $('rem-exact').hidden=true;$('rem-exact-note').hidden=true;$('rem-test').hidden=true;
+  const supported='Notification' in window&&pwaOK,n=NF(),perm=supported?Notification.permission:'unsupported';
+  const on=supported&&n.on&&perm==='granted';
+  $('rem-status').textContent=!supported?T('rem_unsupported'):perm==='denied'?T('rem_denied'):on?T('rem_on'):T('rem_off');
+  $('rem-enable').hidden=!supported||perm==='denied'||on;
+  $('rem-opts').hidden=!on;
+  $('rem-start').checked=!!n.start;$('rem-prayer').checked=!!n.prayer;$('rem-review').checked=!!n.review;
+  $('rem-install').hidden=!deferredInstall;
+  $('rem-ios').hidden=!(/iphone|ipad/i.test(navigator.userAgent)&&!standalone());
+}
+/* ---- native (Android app built with Capacitor): real scheduled alarms ---- */
+let schedBusy=false;
+async function nativeInit(){
+  if(!LN)return;
+  try{nativePerm=(await LN.checkPermissions()).display}catch(e){}
+  try{nativeExact=(await LN.checkExactNotificationSetting()).exact_alarm}catch(e){}
+  try{await LN.createChannel({id:'study',name:'Study reminders',description:'Study time, prayers and revision',importance:5,visibility:1,vibration:true})}catch(e){}
+  renderRem();
+  if(NF().on&&nativePerm==='granted')scheduleNative();
+}
+async function scheduleNative(){
+  if(!LN||schedBusy)return;schedBusy=true;
+  try{
+    const pend=await LN.getPending();
+    const old=pend.notifications.filter(x=>x.id!==9001).map(x=>({id:x.id}));
+    if(old.length)await LN.cancel({notifications:old});
+    const n=NF();if(!n.on||nativePerm!=='granted')return;
+    const list=[];
+    if(n.start&&S.settings.startTime){
+      const [h,m]=S.settings.startTime.split(':').map(Number);
+      for(let wd=1;wd<=7;wd++){if(wd-1===+S.settings.rest)continue;
+        list.push({id:100+wd,title:T('n_start'),body:T('n_start_b'),channelId:'study',schedule:{on:{weekday:wd,hour:h,minute:m},allowWhileIdle:true}})}
+    }
+    remItems(10,true).forEach((it,i)=>{if(it.at>Date.now()+5000)list.push({id:1000+i,title:it.title,body:it.body||' ',channelId:'study',schedule:{at:new Date(it.at),allowWhileIdle:true}})});
+    if(list.length)await LN.schedule({notifications:list});
+  }catch(e){}finally{schedBusy=false}
+}
+async function nativeTimerNote(){
+  if(!LN||nativePerm!=='granted')return;
+  try{await LN.cancel({notifications:[{id:9001}]})}catch(e){}
+  if(timer&&timer.pausedLeft==null&&timer.endAt>Date.now()){
+    const f=timer.phase==='focus';
+    try{await LN.schedule({notifications:[{id:9001,title:T(f?'n_tf':'n_tb'),body:T(f?'n_tf_b':'n_tb_b'),channelId:'study',schedule:{at:new Date(timer.endAt),allowWhileIdle:true}}]})}catch(e){}
+  }
+}
+$('rem-enable').onclick=async()=>{
+  if(CAP&&LN){
+    try{const r=await LN.requestPermissions();nativePerm=r.display;if(nativePerm==='granted'){NF().on=true;save();try{nativeExact=(await LN.checkExactNotificationSetting()).exact_alarm}catch(e){}await scheduleNative();toast(T('n_on'))}}catch(e){}
+    renderRem();return;
+  }
+  try{const p=await Notification.requestPermission();if(p==='granted'){NF().on=true;save();showNote(T('n_on'),T('n_on_b'),'p1-test');syncSchedule();tryPeriodic()}}catch(e){}
+  renderRem();
+};
+$('rem-disable').onclick=()=>{NF().on=false;save();syncSchedule();renderRem()};
+['rem-start','rem-prayer','rem-review'].forEach(id=>$(id).addEventListener('change',()=>{const n=NF();n.start=$('rem-start').checked;n.prayer=$('rem-prayer').checked;n.review=$('rem-review').checked;save()}));
+$('rem-install').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;renderRem()};
+$('rem-exact').onclick=async()=>{try{await LN.changeExactNotificationSetting()}catch(e){}setTimeout(nativeInit,1500)};
+$('rem-test').onclick=async()=>{
+  if(!LN)return;
+  try{await LN.schedule({notifications:[{id:9002,title:T('n_test'),body:T('n_test_b'),channelId:'study',schedule:{at:new Date(Date.now()+60000),allowWhileIdle:true}}]});toast(T('rem_test_set'))}catch(e){}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CAP&&LN)nativeInit()});
+{const _st=saveTimer;saveTimer=function(){_st();nativeTimerNote()}}
+{const _render=render;render=function(){_render();renderRem()}}
+{const _save=save;save=function(){_save();clearTimeout(syncT);syncT=setTimeout(syncSchedule,1200)}}
+{const _tick=tick;tick=function(){_tick();checkReminders()}}
+if(CAP)setTimeout(nativeInit,400);
+
+load();
+fresh('tab-today');moveInd();addEventListener('load',moveInd);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
+setInterval(tick,500);
+window.__p1={prayerTimes,BANK};
+})();
+</script>
+</body>
+</html>
